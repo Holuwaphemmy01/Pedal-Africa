@@ -1,0 +1,358 @@
+[gd_scene format=3 uid="uid://buefn6cbfomse"]
+
+[ext_resource type="Script" path="res://scripts/main_menu.gd" id="1_menu_script"]
+[ext_resource type="Texture2D" path="res://assets/logo_wordmark.png" id="2_logo_wordmark"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_event_card"]
+content_margin_left = 32.0
+content_margin_top = 30.0
+content_margin_right = 32.0
+content_margin_bottom = 30.0
+bg_color = Color(0.0862745, 0.129412, 0.156863, 0.8)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0, 0.658824, 0.588235, 0.9)
+corner_radius_top_left = 18
+corner_radius_top_right = 18
+corner_radius_bottom_right = 18
+corner_radius_bottom_left = 18
+anti_aliasing = true
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_gantry_header"]
+content_margin_left = 18.0
+content_margin_top = 12.0
+content_margin_right = 18.0
+content_margin_bottom = 12.0
+bg_color = Color(0.105882, 0.431373, 0.290196, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.972549, 0.980392, 0.988235, 0.95)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_tip_box"]
+content_margin_left = 18.0
+content_margin_top = 14.0
+content_margin_right = 18.0
+content_margin_bottom = 14.0
+bg_color = Color(0.054902, 0.0862745, 0.105882, 0.85)
+border_width_left = 4
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0, 0.658824, 0.588235, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_play_normal"]
+content_margin_left = 24.0
+content_margin_top = 16.0
+content_margin_right = 24.0
+content_margin_bottom = 16.0
+bg_color = Color(1, 0.756863, 0.027451, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 0.88, 0.45, 0.95)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+anti_aliasing = true
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_play_hover"]
+content_margin_left = 24.0
+content_margin_top = 16.0
+content_margin_right = 24.0
+content_margin_bottom = 16.0
+bg_color = Color(1, 0.82, 0.18, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.972549, 0.980392, 0.988235, 1)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+anti_aliasing = true
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_play_pressed"]
+content_margin_left = 24.0
+content_margin_top = 16.0
+content_margin_right = 24.0
+content_margin_bottom = 16.0
+bg_color = Color(0.86, 0.62, 0.02, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.7, 0.49, 0.01, 1)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+anti_aliasing = true
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_focus"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_sound_normal"]
+content_margin_left = 16.0
+content_margin_top = 10.0
+content_margin_right = 16.0
+content_margin_bottom = 10.0
+bg_color = Color(0.0862745, 0.129412, 0.156863, 0.8)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0, 0.658824, 0.588235, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+anti_aliasing = true
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_sound_hover"]
+content_margin_left = 16.0
+content_margin_top = 10.0
+content_margin_right = 16.0
+content_margin_bottom = 10.0
+bg_color = Color(0.12549, 0.188235, 0.227451, 0.9)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.2, 0.901961, 0.8, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+anti_aliasing = true
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_sound_pressed"]
+content_margin_left = 16.0
+content_margin_top = 10.0
+content_margin_right = 16.0
+content_margin_bottom = 10.0
+bg_color = Color(0.0509804, 0.0784314, 0.0980392, 0.95)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0, 0.658824, 0.588235, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+anti_aliasing = true
+
+[node name="MainMenu" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_menu_script")
+
+[node name="Backdrop" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.0627451, 0.0941176, 0.117647, 1)
+
+[node name="TopAccentStripe" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 8.0
+grow_horizontal = 2
+color = Color(1, 0.756863, 0.027451, 1)
+
+[node name="BottomAccentStripe" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -10.0
+grow_horizontal = 2
+grow_vertical = 0
+color = Color(0, 0.658824, 0.588235, 1)
+
+[node name="SafeMargin" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 36
+theme_override_constants/margin_top = 36
+theme_override_constants/margin_right = 36
+theme_override_constants/margin_bottom = 36
+
+[node name="MenuContent" type="Control" parent="SafeMargin"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="MainLayout" type="HBoxContainer" parent="SafeMargin/MenuContent"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 48
+alignment = 1
+
+[node name="LogoColumn" type="VBoxContainer" parent="SafeMargin/MenuContent/MainLayout"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 1.15
+theme_override_constants/separation = 16
+alignment = 1
+
+[node name="LogoWordmark" type="TextureRect" parent="SafeMargin/MenuContent/MainLayout/LogoColumn"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 420)
+layout_mode = 2
+size_flags_horizontal = 3
+texture = ExtResource("2_logo_wordmark")
+expand_mode = 3
+stretch_mode = 5
+
+[node name="TaglineLabel" type="Label" parent="SafeMargin/MenuContent/MainLayout/LogoColumn"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0, 0.658824, 0.588235, 1)
+theme_override_font_sizes/font_size = 24
+text = "LAGOS STREET CYCLING  •  ANDROID PROTOTYPE"
+horizontal_alignment = 1
+
+[node name="EventColumn" type="VBoxContainer" parent="SafeMargin/MenuContent/MainLayout"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 0.85
+alignment = 1
+
+[node name="EventCard" type="PanelContainer" parent="SafeMargin/MenuContent/MainLayout/EventColumn"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_event_card")
+
+[node name="CardVBox" type="VBoxContainer" parent="SafeMargin/MenuContent/MainLayout/EventColumn/EventCard"]
+layout_mode = 2
+theme_override_constants/separation = 22
+
+[node name="GantryHeader" type="PanelContainer" parent="SafeMargin/MenuContent/MainLayout/EventColumn/EventCard/CardVBox"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_gantry_header")
+
+[node name="GantryTitle" type="Label" parent="SafeMargin/MenuContent/MainLayout/EventColumn/EventCard/CardVBox/GantryHeader"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.972549, 0.980392, 0.988235, 1)
+theme_override_font_sizes/font_size = 22
+text = "↑  THIRD MAINLAND  |  VICTORIA ISLAND  ↗"
+horizontal_alignment = 1
+
+[node name="EventStats" type="Label" parent="SafeMargin/MenuContent/MainLayout/EventColumn/EventCard/CardVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.756863, 0.027451, 1)
+theme_override_font_sizes/font_size = 28
+text = "LAGOS EXPRESSWAY • 1.8 KM • 5 RIDERS"
+horizontal_alignment = 1
+
+[node name="EventDesc" type="Label" parent="SafeMargin/MenuContent/MainLayout/EventColumn/EventCard/CardVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.972549, 0.980392, 0.988235, 0.88)
+theme_override_font_sizes/font_size = 20
+text = "Weave past Danfo minibuses and BRT lanes while battling 4 rival road cyclists to the finish gantry."
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="TipPanel" type="PanelContainer" parent="SafeMargin/MenuContent/MainLayout/EventColumn/EventCard/CardVBox"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_tip_box")
+
+[node name="TipLabel" type="Label" parent="SafeMargin/MenuContent/MainLayout/EventColumn/EventCard/CardVBox/TipPanel"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.972549, 0.980392, 0.988235, 1)
+theme_override_font_sizes/font_size = 20
+text = "TIP: Draft behind rivals to save stamina, then Sprint for the finish."
+autowrap_mode = 3
+
+[node name="ControlsHint" type="Label" parent="SafeMargin/MenuContent/MainLayout/EventColumn/EventCard/CardVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.75, 0.82, 0.86, 0.8)
+theme_override_font_sizes/font_size = 16
+text = "TOUCH: Left Thumbstick + Right Pedal / Sprint / Brake   |   KEYS: A/D, W, S, Shift/Space"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="PlayRaceButton" type="Button" parent="SafeMargin/MenuContent/MainLayout/EventColumn/EventCard/CardVBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 88)
+layout_mode = 2
+focus_mode = 2
+theme_override_colors/font_color = Color(0.0862745, 0.129412, 0.156863, 1)
+theme_override_colors/font_pressed_color = Color(0.05, 0.08, 0.1, 1)
+theme_override_colors/font_hover_color = Color(0.0862745, 0.129412, 0.156863, 1)
+theme_override_colors/font_focus_color = Color(0.0862745, 0.129412, 0.156863, 1)
+theme_override_font_sizes/font_size = 32
+theme_override_styles/normal = SubResource("StyleBoxFlat_play_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_play_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_play_pressed")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_focus")
+text = "PLAY RACE"
+
+[node name="TopRightToggles" type="HBoxContainer" parent="SafeMargin/MenuContent"]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -330.0
+offset_bottom = 56.0
+grow_horizontal = 0
+theme_override_constants/separation = 12
+
+[node name="MusicButton" type="Button" parent="SafeMargin/MenuContent/TopRightToggles"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(160, 56)
+layout_mode = 2
+focus_mode = 0
+theme_override_colors/font_color = Color(0.972549, 0.980392, 0.988235, 1)
+theme_override_colors/font_pressed_color = Color(1, 0.756863, 0.027451, 1)
+theme_override_colors/font_hover_color = Color(1, 0.756863, 0.027451, 1)
+theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = SubResource("StyleBoxFlat_sound_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_sound_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_sound_pressed")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_focus")
+text = "MUSIC ON"
+
+[node name="SoundButton" type="Button" parent="SafeMargin/MenuContent/TopRightToggles"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(156, 56)
+layout_mode = 2
+focus_mode = 0
+theme_override_colors/font_color = Color(0.972549, 0.980392, 0.988235, 1)
+theme_override_colors/font_pressed_color = Color(0, 0.658824, 0.588235, 1)
+theme_override_colors/font_hover_color = Color(0.2, 0.901961, 0.8, 1)
+theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = SubResource("StyleBoxFlat_sound_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_sound_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_sound_pressed")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_focus")
+text = "SOUND ON"

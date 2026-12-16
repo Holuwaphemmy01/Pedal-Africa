@@ -1,0 +1,436 @@
+[gd_scene format=3 uid="uid://f7rivalbike001"]
+
+[ext_resource type="Script" path="res://scripts/rival_bike.gd" id="1_rival_script"]
+[ext_resource type="PackedScene" path="res://models/bike/road_bike.glb" id="2_road_bike_glb"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_rival"]
+radius = 0.40
+height = 1.50
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_rival_bib"]
+albedo_color = Color(0.08, 0.09, 0.11, 1)
+roughness = 0.86
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_rival_skin"]
+albedo_color = Color(0.30, 0.19, 0.12, 1)
+roughness = 0.72
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_rival_dark"]
+albedo_color = Color(0.09, 0.10, 0.12, 1)
+roughness = 0.78
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_rival_visor"]
+albedo_color = Color(0.04, 0.05, 0.07, 1)
+roughness = 0.12
+metallic = 0.75
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_rival_sole"]
+albedo_color = Color(0.13, 0.14, 0.16, 1)
+roughness = 0.42
+metallic = 0.30
+
+[sub_resource type="SphereMesh" id="SphereMesh_r_pelvis"]
+material = SubResource("StandardMaterial3D_rival_bib")
+radius = 0.135
+height = 0.24
+radial_segments = 10
+rings = 5
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_r_lumbar"]
+radius = 0.132
+height = 0.34
+radial_segments = 10
+rings = 4
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_r_chest"]
+radius = 0.16
+height = 0.36
+radial_segments = 10
+rings = 4
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_r_collar"]
+top_radius = 0.072
+bottom_radius = 0.085
+height = 0.04
+radial_segments = 10
+
+[sub_resource type="BoxMesh" id="BoxMesh_r_stripe"]
+size = Vector3(0.28, 0.11, 0.06)
+
+[sub_resource type="BoxMesh" id="BoxMesh_r_pocket"]
+size = Vector3(0.065, 0.095, 0.045)
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_r_neck"]
+material = SubResource("StandardMaterial3D_rival_skin")
+radius = 0.048
+height = 0.14
+radial_segments = 8
+rings = 3
+
+[sub_resource type="SphereMesh" id="SphereMesh_r_shoulder"]
+radius = 0.066
+height = 0.13
+radial_segments = 8
+rings = 4
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_r_upper_arm"]
+radius = 0.045
+height = 0.22
+radial_segments = 8
+rings = 3
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_r_cuff"]
+top_radius = 0.045
+bottom_radius = 0.042
+height = 0.032
+radial_segments = 8
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_r_forearm"]
+material = SubResource("StandardMaterial3D_rival_skin")
+radius = 0.035
+height = 0.25
+radial_segments = 8
+rings = 3
+
+[sub_resource type="SphereMesh" id="SphereMesh_r_glove"]
+material = SubResource("StandardMaterial3D_rival_dark")
+radius = 0.042
+height = 0.09
+radial_segments = 8
+rings = 4
+
+[sub_resource type="SphereMesh" id="SphereMesh_r_head"]
+material = SubResource("StandardMaterial3D_rival_skin")
+radius = 0.094
+height = 0.195
+radial_segments = 10
+rings = 5
+
+[sub_resource type="SphereMesh" id="SphereMesh_r_helmet_dome"]
+radius = 0.112
+height = 0.22
+radial_segments = 12
+rings = 6
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_r_helmet_tail"]
+material = SubResource("StandardMaterial3D_rival_dark")
+top_radius = 0.048
+bottom_radius = 0.092
+height = 0.14
+radial_segments = 10
+
+[sub_resource type="BoxMesh" id="BoxMesh_r_helmet_stripe"]
+size = Vector3(0.05, 0.035, 0.24)
+
+[sub_resource type="BoxMesh" id="BoxMesh_r_helmet_vent"]
+material = SubResource("StandardMaterial3D_rival_dark")
+size = Vector3(0.028, 0.025, 0.05)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_r_sunglasses"]
+material = SubResource("StandardMaterial3D_rival_visor")
+top_radius = 0.102
+bottom_radius = 0.102
+height = 0.048
+radial_segments = 12
+
+[sub_resource type="BoxMesh" id="BoxMesh_r_chin_strap"]
+material = SubResource("StandardMaterial3D_rival_dark")
+size = Vector3(0.012, 0.11, 0.016)
+
+[sub_resource type="SphereMesh" id="SphereMesh_r_hip"]
+material = SubResource("StandardMaterial3D_rival_bib")
+radius = 0.072
+height = 0.14
+radial_segments = 8
+rings = 4
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_r_thigh_upper"]
+material = SubResource("StandardMaterial3D_rival_bib")
+top_radius = 0.074
+bottom_radius = 0.056
+height = 0.23
+radial_segments = 10
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_r_bib_band"]
+top_radius = 0.058
+bottom_radius = 0.056
+height = 0.032
+radial_segments = 10
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_r_thigh_lower"]
+material = SubResource("StandardMaterial3D_rival_skin")
+top_radius = 0.055
+bottom_radius = 0.045
+height = 0.15
+radial_segments = 10
+
+[sub_resource type="SphereMesh" id="SphereMesh_r_knee"]
+material = SubResource("StandardMaterial3D_rival_skin")
+radius = 0.046
+height = 0.09
+radial_segments = 8
+rings = 4
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_r_calf_upper"]
+material = SubResource("StandardMaterial3D_rival_skin")
+top_radius = 0.046
+bottom_radius = 0.051
+height = 0.13
+radial_segments = 10
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_r_calf_taper"]
+material = SubResource("StandardMaterial3D_rival_skin")
+top_radius = 0.050
+bottom_radius = 0.035
+height = 0.11
+radial_segments = 10
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_r_sock"]
+top_radius = 0.041
+bottom_radius = 0.033
+height = 0.15
+radial_segments = 10
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_r_shoe_upper"]
+material = SubResource("StandardMaterial3D_rival_dark")
+radius = 0.038
+height = 0.20
+radial_segments = 8
+rings = 4
+
+[sub_resource type="BoxMesh" id="BoxMesh_r_shoe_sole"]
+material = SubResource("StandardMaterial3D_rival_sole")
+size = Vector3(0.072, 0.016, 0.18)
+
+[sub_resource type="BoxMesh" id="BoxMesh_r_cleat"]
+size = Vector3(0.044, 0.014, 0.045)
+
+[node name="RivalBike" type="AnimatableBody3D"]
+collision_layer = 8
+collision_mask = 0
+sync_to_physics = true
+script = ExtResource("1_rival_script")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.78, 0)
+shape = SubResource("CapsuleShape3D_rival")
+
+[node name="BikeVisuals" type="Node3D" parent="."]
+
+[node name="RoadBikeModel" parent="BikeVisuals" instance=ExtResource("2_road_bike_glb")]
+transform = Transform3D(0, 0, 0.126, 0, 0.126, 0, -0.126, 0, 0, 0, 0.275, -0.07)
+
+[node name="RiderBody" type="Node3D" parent="BikeVisuals"]
+
+[node name="TorsoPivot" type="Node3D" parent="BikeVisuals/RiderBody"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.92, 0.20)
+
+[node name="Pelvis" type="MeshInstance3D" parent="BikeVisuals/RiderBody/TorsoPivot"]
+transform = Transform3D(1.1, 0, 0, 0, 0.85, 0, 0, 0, 1, 0, 0, 0.02)
+mesh = SubResource("SphereMesh_r_pelvis")
+
+[node name="Lumbar" type="MeshInstance3D" parent="BikeVisuals/RiderBody/TorsoPivot"]
+transform = Transform3D(1.06, 0, 0, 0, 0.743145, 0.669131, 0, -0.669131, 0.743145, 0, 0.1, -0.09)
+mesh = SubResource("CapsuleMesh_r_lumbar")
+
+[node name="ChestShoulders" type="MeshInstance3D" parent="BikeVisuals/RiderBody/TorsoPivot"]
+transform = Transform3D(1.12, 0, 0, 0, 0.529919, 0.729402, 0, -0.848048, 0.455814, 0, 0.22, -0.24)
+mesh = SubResource("CapsuleMesh_r_chest")
+
+[node name="CollarTrim" type="MeshInstance3D" parent="BikeVisuals/RiderBody/TorsoPivot"]
+transform = Transform3D(1, 0, 0, 0, 0.529919, 0.848048, 0, -0.848048, 0.529919, 0, 0.305, -0.37)
+mesh = SubResource("CylinderMesh_r_collar")
+
+[node name="RacingStripe" type="MeshInstance3D" parent="BikeVisuals/RiderBody/TorsoPivot"]
+transform = Transform3D(1, 0, 0, 0, 0.529919, 0.848048, 0, -0.848048, 0.529919, 0, 0.31, -0.24)
+mesh = SubResource("BoxMesh_r_stripe")
+
+[node name="PocketLeft" type="MeshInstance3D" parent="BikeVisuals/RiderBody/TorsoPivot"]
+transform = Transform3D(1, 0, 0, 0, 0.743145, 0.669131, 0, -0.669131, 0.743145, -0.068, 0.205, -0.075)
+mesh = SubResource("BoxMesh_r_pocket")
+
+[node name="PocketCenter" type="MeshInstance3D" parent="BikeVisuals/RiderBody/TorsoPivot"]
+transform = Transform3D(1, 0, 0, 0, 0.743145, 0.669131, 0, -0.669131, 0.743145, 0, 0.205, -0.07)
+mesh = SubResource("BoxMesh_r_pocket")
+
+[node name="PocketRight" type="MeshInstance3D" parent="BikeVisuals/RiderBody/TorsoPivot"]
+transform = Transform3D(1, 0, 0, 0, 0.743145, 0.669131, 0, -0.669131, 0.743145, 0.068, 0.205, -0.075)
+mesh = SubResource("BoxMesh_r_pocket")
+
+[node name="Neck" type="MeshInstance3D" parent="BikeVisuals/RiderBody/TorsoPivot"]
+transform = Transform3D(1, 0, 0, 0, 0.819152, 0.573576, 0, -0.573576, 0.819152, 0, 0.32, -0.40)
+mesh = SubResource("CapsuleMesh_r_neck")
+
+[node name="ShoulderL" type="MeshInstance3D" parent="BikeVisuals/RiderBody/TorsoPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.175, 0.25, -0.31)
+mesh = SubResource("SphereMesh_r_shoulder")
+
+[node name="UpperArmL" type="MeshInstance3D" parent="BikeVisuals/RiderBody/TorsoPivot"]
+transform = Transform3D(1, 0, 0, 0, 0.965926, -0.258819, 0, 0.258819, 0.965926, -0.182, 0.155, -0.335)
+mesh = SubResource("CapsuleMesh_r_upper_arm")
+
+[node name="SleeveCuffL" type="MeshInstance3D" parent="BikeVisuals/RiderBody/TorsoPivot"]
+transform = Transform3D(1, 0, 0, 0, 0.965926, -0.258819, 0, 0.258819, 0.965926, -0.186, 0.09, -0.352)
+mesh = SubResource("CylinderMesh_r_cuff")
+
+[node name="ForearmL" type="MeshInstance3D" parent="BikeVisuals/RiderBody/TorsoPivot"]
+transform = Transform3D(1, 0, 0, 0, 0.447, -0.894, 0, 0.894, 0.447, -0.195, 0.005, -0.47)
+mesh = SubResource("CapsuleMesh_r_forearm")
+
+[node name="GloveL" type="MeshInstance3D" parent="BikeVisuals/RiderBody/TorsoPivot"]
+transform = Transform3D(0.9, 0, 0, 0, 0.85, 0, 0, 0, 1.35, -0.20, -0.05, -0.58)
+mesh = SubResource("SphereMesh_r_glove")
+
+[node name="ShoulderR" type="MeshInstance3D" parent="BikeVisuals/RiderBody/TorsoPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.175, 0.25, -0.31)
+mesh = SubResource("SphereMesh_r_shoulder")
+
+[node name="UpperArmR" type="MeshInstance3D" parent="BikeVisuals/RiderBody/TorsoPivot"]
+transform = Transform3D(1, 0, 0, 0, 0.965926, -0.258819, 0, 0.258819, 0.965926, 0.182, 0.155, -0.335)
+mesh = SubResource("CapsuleMesh_r_upper_arm")
+
+[node name="SleeveCuffR" type="MeshInstance3D" parent="BikeVisuals/RiderBody/TorsoPivot"]
+transform = Transform3D(1, 0, 0, 0, 0.965926, -0.258819, 0, 0.258819, 0.965926, 0.186, 0.09, -0.352)
+mesh = SubResource("CylinderMesh_r_cuff")
+
+[node name="ForearmR" type="MeshInstance3D" parent="BikeVisuals/RiderBody/TorsoPivot"]
+transform = Transform3D(1, 0, 0, 0, 0.447, -0.894, 0, 0.894, 0.447, 0.195, 0.005, -0.47)
+mesh = SubResource("CapsuleMesh_r_forearm")
+
+[node name="GloveR" type="MeshInstance3D" parent="BikeVisuals/RiderBody/TorsoPivot"]
+transform = Transform3D(0.9, 0, 0, 0, 0.85, 0, 0, 0, 1.35, 0.20, -0.05, -0.58)
+mesh = SubResource("SphereMesh_r_glove")
+
+[node name="HeadPivot" type="Node3D" parent="BikeVisuals/RiderBody/TorsoPivot"]
+transform = Transform3D(1, 0, 0, 0, 0.978148, 0.207912, 0, -0.207912, 0.978148, 0, 0.35, -0.44)
+
+[node name="Head" type="MeshInstance3D" parent="BikeVisuals/RiderBody/TorsoPivot/HeadPivot"]
+mesh = SubResource("SphereMesh_r_head")
+
+[node name="HelmetDome" type="MeshInstance3D" parent="BikeVisuals/RiderBody/TorsoPivot/HeadPivot"]
+transform = Transform3D(1, 0, 0, 0, 0.72, 0, 0, 0, 1.35, 0, 0.045, 0.01)
+mesh = SubResource("SphereMesh_r_helmet_dome")
+
+[node name="HelmetTail" type="MeshInstance3D" parent="BikeVisuals/RiderBody/TorsoPivot/HeadPivot"]
+transform = Transform3D(1, 0, 0, 0, 0.173648, 0.984808, 0, -0.984808, 0.173648, 0, 0.032, 0.145)
+mesh = SubResource("CylinderMesh_r_helmet_tail")
+
+[node name="HelmetStripe" type="MeshInstance3D" parent="BikeVisuals/RiderBody/TorsoPivot/HeadPivot"]
+transform = Transform3D(1, 0, 0, 0, 0.996195, -0.0871557, 0, 0.0871557, 0.996195, 0, 0.115, 0.01)
+mesh = SubResource("BoxMesh_r_helmet_stripe")
+
+[node name="VentL" type="MeshInstance3D" parent="BikeVisuals/RiderBody/TorsoPivot/HeadPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.042, 0.048, 0.16)
+mesh = SubResource("BoxMesh_r_helmet_vent")
+
+[node name="VentR" type="MeshInstance3D" parent="BikeVisuals/RiderBody/TorsoPivot/HeadPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.042, 0.048, 0.16)
+mesh = SubResource("BoxMesh_r_helmet_vent")
+
+[node name="Sunglasses" type="MeshInstance3D" parent="BikeVisuals/RiderBody/TorsoPivot/HeadPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.01, -0.015)
+mesh = SubResource("CylinderMesh_r_sunglasses")
+
+[node name="ChinStrapL" type="MeshInstance3D" parent="BikeVisuals/RiderBody/TorsoPivot/HeadPivot"]
+transform = Transform3D(1, 0, 0, 0, 0.965926, -0.258819, 0, 0.258819, 0.965926, -0.075, -0.035, -0.01)
+mesh = SubResource("BoxMesh_r_chin_strap")
+
+[node name="ChinStrapR" type="MeshInstance3D" parent="BikeVisuals/RiderBody/TorsoPivot/HeadPivot"]
+transform = Transform3D(1, 0, 0, 0, 0.965926, -0.258819, 0, 0.258819, 0.965926, 0.075, -0.035, -0.01)
+mesh = SubResource("BoxMesh_r_chin_strap")
+
+[node name="LeftLegPivot" type="Node3D" parent="BikeVisuals/RiderBody"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.11, 0.88, 0.22)
+
+[node name="HipJoint" type="MeshInstance3D" parent="BikeVisuals/RiderBody/LeftLegPivot"]
+mesh = SubResource("SphereMesh_r_hip")
+
+[node name="ThighUpper" type="MeshInstance3D" parent="BikeVisuals/RiderBody/LeftLegPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.11, 0)
+mesh = SubResource("CylinderMesh_r_thigh_upper")
+
+[node name="BibBand" type="MeshInstance3D" parent="BikeVisuals/RiderBody/LeftLegPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.225, 0)
+mesh = SubResource("CylinderMesh_r_bib_band")
+
+[node name="ThighLower" type="MeshInstance3D" parent="BikeVisuals/RiderBody/LeftLegPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.305, 0)
+mesh = SubResource("CylinderMesh_r_thigh_lower")
+
+[node name="LeftKneePivot" type="Node3D" parent="BikeVisuals/RiderBody/LeftLegPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.38, 0)
+
+[node name="Knee" type="MeshInstance3D" parent="BikeVisuals/RiderBody/LeftLegPivot/LeftKneePivot"]
+mesh = SubResource("SphereMesh_r_knee")
+
+[node name="CalfUpper" type="MeshInstance3D" parent="BikeVisuals/RiderBody/LeftLegPivot/LeftKneePivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.07, 0)
+mesh = SubResource("CylinderMesh_r_calf_upper")
+
+[node name="CalfTaper" type="MeshInstance3D" parent="BikeVisuals/RiderBody/LeftLegPivot/LeftKneePivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.18, 0)
+mesh = SubResource("CylinderMesh_r_calf_taper")
+
+[node name="Sock" type="MeshInstance3D" parent="BikeVisuals/RiderBody/LeftLegPivot/LeftKneePivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.295, 0)
+mesh = SubResource("CylinderMesh_r_sock")
+
+[node name="ShoeUpper" type="MeshInstance3D" parent="BikeVisuals/RiderBody/LeftLegPivot/LeftKneePivot"]
+transform = Transform3D(1.05, 0, 0, 0, -4.37114e-08, -0.78, 0, 1, -3.40949e-08, 0, -0.37, -0.045)
+mesh = SubResource("CapsuleMesh_r_shoe_upper")
+
+[node name="ShoeSole" type="MeshInstance3D" parent="BikeVisuals/RiderBody/LeftLegPivot/LeftKneePivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.398, -0.045)
+mesh = SubResource("BoxMesh_r_shoe_sole")
+
+[node name="Cleat" type="MeshInstance3D" parent="BikeVisuals/RiderBody/LeftLegPivot/LeftKneePivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.408, -0.07)
+mesh = SubResource("BoxMesh_r_cleat")
+
+[node name="RightLegPivot" type="Node3D" parent="BikeVisuals/RiderBody"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.11, 0.88, 0.22)
+
+[node name="HipJoint" type="MeshInstance3D" parent="BikeVisuals/RiderBody/RightLegPivot"]
+mesh = SubResource("SphereMesh_r_hip")
+
+[node name="ThighUpper" type="MeshInstance3D" parent="BikeVisuals/RiderBody/RightLegPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.11, 0)
+mesh = SubResource("CylinderMesh_r_thigh_upper")
+
+[node name="BibBand" type="MeshInstance3D" parent="BikeVisuals/RiderBody/RightLegPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.225, 0)
+mesh = SubResource("CylinderMesh_r_bib_band")
+
+[node name="ThighLower" type="MeshInstance3D" parent="BikeVisuals/RiderBody/RightLegPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.305, 0)
+mesh = SubResource("CylinderMesh_r_thigh_lower")
+
+[node name="RightKneePivot" type="Node3D" parent="BikeVisuals/RiderBody/RightLegPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.38, 0)
+
+[node name="Knee" type="MeshInstance3D" parent="BikeVisuals/RiderBody/RightLegPivot/RightKneePivot"]
+mesh = SubResource("SphereMesh_r_knee")
+
+[node name="CalfUpper" type="MeshInstance3D" parent="BikeVisuals/RiderBody/RightLegPivot/RightKneePivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.07, 0)
+mesh = SubResource("CylinderMesh_r_calf_upper")
+
+[node name="CalfTaper" type="MeshInstance3D" parent="BikeVisuals/RiderBody/RightLegPivot/RightKneePivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.18, 0)
+mesh = SubResource("CylinderMesh_r_calf_taper")
+
+[node name="Sock" type="MeshInstance3D" parent="BikeVisuals/RiderBody/RightLegPivot/RightKneePivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.295, 0)
+mesh = SubResource("CylinderMesh_r_sock")
+
+[node name="ShoeUpper" type="MeshInstance3D" parent="BikeVisuals/RiderBody/RightLegPivot/RightKneePivot"]
+transform = Transform3D(1.05, 0, 0, 0, -4.37114e-08, -0.78, 0, 1, -3.40949e-08, 0, -0.37, -0.045)
+mesh = SubResource("CapsuleMesh_r_shoe_upper")
+
+[node name="ShoeSole" type="MeshInstance3D" parent="BikeVisuals/RiderBody/RightLegPivot/RightKneePivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.398, -0.045)
+mesh = SubResource("BoxMesh_r_shoe_sole")
+
+[node name="Cleat" type="MeshInstance3D" parent="BikeVisuals/RiderBody/RightLegPivot/RightKneePivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.408, -0.07)
+mesh = SubResource("BoxMesh_r_cleat")
