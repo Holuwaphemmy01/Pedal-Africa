@@ -18,9 +18,11 @@ var _player: Node3D = null
 var _vehicles: Array[AnimatableBody3D] = []
 var _start_distances: Array[float] = []
 var _distances: Array[float] = []
+var _base_lanes: Array[float] = []
 var _lanes: Array[float] = []
 var _base_speeds: Array[float] = []
 var _effective_speeds: Array[float] = []
+var _hazard_zones: Array[Dictionary] = []
 
 
 func _ready() -> void:
@@ -30,6 +32,15 @@ func _ready() -> void:
 		_baked_len = maxf(10.0, _curve.get_baked_length())
 
 	_player = get_node_or_null(player_path) as Node3D
+
+	var hazards_root := get_parent().get_node_or_null("RoadHazards")
+	if hazards_root:
+		for hz in hazards_root.get_children():
+			if hz is Node3D and hz.has_meta("hazard_distance"):
+				_hazard_zones.append({
+					"dist": float(hz.get_meta("hazard_distance", 0.0)),
+					"lane": float(hz.get_meta("lane_offset", 4.3)),
+				})
 
 	for child in get_children():
 		if child is AnimatableBody3D:
@@ -42,6 +53,7 @@ func _ready() -> void:
 			_vehicles.append(body)
 			_start_distances.append(dist)
 			_distances.append(dist)
+			_base_lanes.append(lane)
 			_lanes.append(lane)
 			_base_speeds.append(spd)
 			_effective_speeds.append(spd)
@@ -51,6 +63,7 @@ func _ready() -> void:
 func reset_traffic() -> void:
 	for i in range(_vehicles.size()):
 		_distances[i] = _start_distances[i]
+		_lanes[i] = _base_lanes[i]
 		_effective_speeds[i] = _base_speeds[i]
 		_vehicles[i].set_meta("vehicle_speed", _base_speeds[i])
 		_place_vehicle(i)
@@ -63,10 +76,15 @@ func _physics_process(delta: float) -> void:
 	var wrap_end: float = maxf(loop_start_distance + 20.0, _baked_len - loop_end_margin)
 	var player_dist: float = -1.0
 	if _player:
-		var local_p: Vector3 = _curve_local_pos(_player.global_position)
-		player_dist = _curve.get_closest_offset(local_p)
+		if _player.has_method("get_cached_path_offset"):
+			player_dist = float(_player.get_cached_path_offset())
+		else:
+			var local_p: Vector3 = _curve_local_pos(_player.global_position)
+			player_dist = _curve.get_closest_offset(local_p)
 
 	for i in range(_vehicles.size()):
+		var target_lane: float = _compute_hazard_clear_lane(_distances[i], _base_lanes[i])
+		_lanes[i] = move_toward(_lanes[i], target_lane, 3.2 * delta)
 		var spd: float = _compute_lane_safe_speed(i)
 		_effective_speeds[i] = spd
 		_vehicles[i].set_meta("vehicle_speed", spd)
@@ -90,6 +108,17 @@ func _physics_process(delta: float) -> void:
 			_distances[i] = clampf(next_d, loop_start_distance, wrap_end - 20.0)
 
 		_place_vehicle(i)
+
+
+func _compute_hazard_clear_lane(dist: float, base_lane: float) -> float:
+	for hz in _hazard_zones:
+		var hz_d: float = float(hz.dist)
+		var hz_lane: float = float(hz.lane)
+		if dist >= hz_d - 34.0 and dist <= hz_d + 14.0:
+			if absf(base_lane - hz_lane) < 3.4:
+				# Merge cleanly to open opposite lane while passing roadwork zone
+				return -3.40 if hz_lane > 0.0 else 3.40
+	return base_lane
 
 
 func _compute_lane_safe_speed(idx: int) -> float:

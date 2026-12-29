@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://f7rivalbike001"]
 
 [ext_resource type="Script" path="res://scripts/rival_bike.gd" id="1_rival_script"]
-[ext_resource type="PackedScene" path="res://models/bike/road_bike.glb" id="2_road_bike_glb"]
+[ext_resource type="PackedScene" path="res://scenes/road_bike_mesh.tscn" id="2_road_bike_glb"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_rival"]
 radius = 0.40
@@ -218,7 +218,6 @@ shape = SubResource("CapsuleShape3D_rival")
 [node name="BikeVisuals" type="Node3D" parent="."]
 
 [node name="RoadBikeModel" parent="BikeVisuals" instance=ExtResource("2_road_bike_glb")]
-transform = Transform3D(0, 0, 0.126, 0, 0.126, 0, -0.126, 0, 0, 0, 0.275, -0.07)
 
 [node name="RiderBody" type="Node3D" parent="BikeVisuals"]
 

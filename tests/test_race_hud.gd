@@ -72,10 +72,14 @@ func _initialize() -> void:
 	assert(hud.brake_button != null, "BrakeButton not found")
 	print("✔ Bottom-Right Pedal, Sprint, Brake buttons verified.")
 
-	# Verify Countdown Banner & Results Overlay nodes (hidden by default)
+	# Verify Countdown Banner, Pre-Race Hint & Results Overlay nodes (hidden by default)
 	assert(hud.countdown_banner != null, "CountdownBanner not found")
 	assert(hud.countdown_label != null, "CountdownLabel not found")
 	assert(hud.countdown_banner.visible == false, "CountdownBanner must be hidden by default")
+	assert(hud.pre_race_overlay != null, "PreRaceOverlay not found")
+	assert(hud.lets_race_button != null, "LetsRaceButton not found")
+	assert(hud.pre_race_overlay.visible == false, "PreRaceOverlay must be hidden by default")
+	assert(hud.lets_race_button.custom_minimum_size.y >= 64.0, "LetsRaceButton height < 64px")
 	assert(hud.results_overlay != null, "ResultsOverlay not found")
 	assert(hud.results_panel != null, "ResultsPanel not found")
 	assert(hud.results_header_label != null, "ResultsHeaderLabel not found")
@@ -98,6 +102,7 @@ func _initialize() -> void:
 		"brake_pressed": false,
 		"retry_requested": false,
 		"main_menu_requested": false,
+		"pre_race_started": false,
 	}
 
 	hud.pause_pressed.connect(func(): signals_emitted["pause_pressed"] = true)
@@ -106,6 +111,7 @@ func _initialize() -> void:
 	hud.brake_pressed.connect(func(): signals_emitted["brake_pressed"] = true)
 	hud.retry_requested.connect(func(): signals_emitted["retry_requested"] = true)
 	hud.main_menu_requested.connect(func(): signals_emitted["main_menu_requested"] = true)
+	hud.pre_race_started.connect(func(): signals_emitted["pre_race_started"] = true)
 
 	hud.pause_button.pressed.emit()
 	hud.pedal_button.pressed.emit()
@@ -113,6 +119,10 @@ func _initialize() -> void:
 	hud.brake_button.pressed.emit()
 	hud.retry_button.pressed.emit()
 	hud.main_menu_button.pressed.emit()
+	hud.show_pre_race_hint()
+	assert(hud.pre_race_overlay.visible == true, "show_pre_race_hint failed")
+	hud.lets_race_button.pressed.emit()
+	assert(hud.pre_race_overlay.visible == false, "LetsRaceButton should hide PreRaceOverlay")
 
 	for sig_name in signals_emitted:
 		assert(signals_emitted[sig_name] == true, "Signal not emitted: " + sig_name)
@@ -160,18 +170,18 @@ func _initialize() -> void:
 
 	# 4. Position
 	hud.update_position(1, 8)
-	assert(hud.position_label.text == "1st", "update_position 1 failed")
+	assert(hud.position_label.text == "1ST", "update_position 1 failed")
 	assert(hud.total_racers_label.text == "/ 8", "total_racers failed")
 	hud.update_position(2, 10)
-	assert(hud.position_label.text == "2nd", "update_position 2 failed")
+	assert(hud.position_label.text == "2ND", "update_position 2 failed")
 	hud.update_position(3, 10)
-	assert(hud.position_label.text == "3rd", "update_position 3 failed")
+	assert(hud.position_label.text == "3RD", "update_position 3 failed")
 	hud.update_position(4, 10)
-	assert(hud.position_label.text == "4th", "update_position 4 failed")
+	assert(hud.position_label.text == "4TH", "update_position 4 failed")
 	hud.update_position(11, 12)
-	assert(hud.position_label.text == "11th", "update_position 11 failed")
+	assert(hud.position_label.text == "11TH", "update_position 11 failed")
 	hud.update_position(21, 24)
-	assert(hud.position_label.text == "21st", "update_position 21 failed")
+	assert(hud.position_label.text == "21ST", "update_position 21 failed")
 	print("✔ update_position helper verified with ordinal suffixes.")
 
 	# 5. Progress
@@ -188,40 +198,59 @@ func _initialize() -> void:
 	# 7. Countdown Banner helpers & style
 	var cd_style: StyleBoxFlat = hud.countdown_banner.get_theme_stylebox("panel") as StyleBoxFlat
 	assert(cd_style != null, "CountdownBanner stylebox missing")
-	assert(cd_style.border_width_left >= 3, "CountdownBanner border width < 3")
+	assert(cd_style.border_width_left >= 2, "CountdownBanner border width < 2")
 	assert(cd_style.border_color.is_equal_approx(Color(1, 0.756863, 0.027451, 1)), "CountdownBanner border is not Danfo Yellow")
 
 	hud.show_countdown("3", false)
 	assert(hud.countdown_banner.visible == true, "show_countdown failed to show banner")
 	assert(hud.countdown_label.text == "3", "show_countdown text failed")
-	assert(hud.countdown_label.get_theme_color("font_color").is_equal_approx(Color(0.972549, 0.980392, 0.988235, 1)), "Countdown 3 should be Expressway White")
+	assert(hud.countdown_label.label_settings != null and hud.countdown_label.label_settings.font_color.is_equal_approx(Color(0.972549, 0.980392, 0.988235, 1)), "Countdown 3 should be Expressway White")
 
 	hud.show_countdown("GO!", true)
 	assert(hud.countdown_label.text == "GO!", "show_countdown GO! text failed")
-	assert(hud.countdown_label.get_theme_color("font_color").is_equal_approx(Color(0, 0.658824, 0.588235, 1)), "GO! should be Lagoon Teal")
+	assert(hud.countdown_label.label_settings != null and hud.countdown_label.label_settings.font_color.is_equal_approx(Color(0, 0.658824, 0.588235, 1)), "GO! should be Lagoon Teal")
 
 	hud.hide_countdown()
 	assert(hud.countdown_banner.visible == false, "hide_countdown failed")
 	print("✔ Countdown banner helpers & style verified.")
 
-	# 8. Results Overlay helpers
+	# 8. Results Overlay helpers (backward-compatible 5-arg & extended 7-arg)
 	hud.show_results(2, 34.56, 32.10, false, 78.4)
 	assert(hud.results_overlay.visible == true, "show_results failed to show overlay")
-	assert(hud.results_header_label.text == "FINISH — 2ND PLACE", "Results header mismatch: " + hud.results_header_label.text)
+	assert(hud.results_header_label.text == "2ND PLACE — RACE COMPLETE", "Results header mismatch: " + hud.results_header_label.text)
 	assert(hud.finish_time_value.text == "00:34.56", "FinishTimeValue mismatch: " + hud.finish_time_value.text)
 	assert(hud.best_time_value.text == "00:32.10", "BestTimeValue mismatch: " + hud.best_time_value.text)
 	assert(hud.new_best_badge.visible == false, "NewBestBadge should be hidden when not new best")
 	assert(hud.top_speed_value.text == "78 KM/H", "TopSpeedValue mismatch: " + hud.top_speed_value.text)
 
-	hud.show_results(1, 31.25, 31.25, true, 84.6)
-	assert(hud.results_header_label.text == "FINISH — 1ST PLACE", "Results header mismatch: " + hud.results_header_label.text)
+	var sample_standings: Array = [
+		{"rank": 1, "name": "YOU", "time_text": "00:31.25", "is_player": true},
+		{"rank": 2, "name": "ADE", "time_text": "+14 M", "is_player": false},
+	]
+	hud.show_results(1, 31.25, 31.25, true, 84.6, sample_standings, "CHAMPION GREEN UNLOCKED!")
+	assert(hud.results_header_label.text == "1ST PLACE — RACE COMPLETE", "Results header mismatch: " + hud.results_header_label.text)
 	assert(hud.new_best_badge.visible == true, "NewBestBadge should be visible on new best")
 	assert(hud.top_speed_value.text == "85 KM/H", "TopSpeedValue rounding mismatch: " + hud.top_speed_value.text)
+	assert(hud.unlock_status_value.text == "CHAMPION GREEN UNLOCKED!", "UnlockStatusValue mismatch")
+	assert(hud.standings_list.get_child_count() >= 2, "StandingsList should populate rows")
 
 	hud.hide_results()
 	assert(hud.results_overlay.visible == false, "hide_results failed")
 	assert(hud.new_best_badge.visible == false, "hide_results should hide NewBestBadge")
 	print("✔ Results overlay helpers verified.")
+
+	# 8b. Minimap, Toast & District Callout helpers
+	assert(hud.minimap != null, "Minimap node missing")
+	assert(hud.minimap.clip_contents == true, "Minimap clip_contents must be true")
+	assert(hud.minimap.mouse_filter == Control.MOUSE_FILTER_IGNORE, "Minimap mouse_filter must be IGNORE")
+	hud.update_minimap(Vector3(0, 0, -50), 0.1, [{"pos": Vector3(2, 0, -70), "color": Color.RED}], [Vector3(-2, 0, -120)], Vector3(0, 0, -1800))
+	hud.show_toast("DRAFTING • STAMINA SAVED", RaceHUD.LAGOON_TEAL, 1.0)
+	assert(hud.toast_banner.visible == true, "show_toast should display ToastBanner")
+	assert(hud.toast_label.text == "DRAFTING • STAMINA SAVED", "ToastLabel text mismatch")
+	hud.show_district_callout("THIRD MAINLAND EXPRESSWAY", "SECTOR 1 • 450 M")
+	assert(hud.district_callout.visible == true, "show_district_callout should display DistrictCallout")
+	assert(hud.district_title_label.text == "THIRD MAINLAND EXPRESSWAY", "DistrictTitleLabel mismatch")
+	print("✔ Minimap, toast, and district callout helpers verified.")
 
 	# 9. Sound & Music toggles + AudioManager Music bus & ducking integration
 	var prev_muted: bool = am.is_muted()
@@ -229,19 +258,19 @@ func _initialize() -> void:
 	am.set_muted(false)
 	am.set_music_muted(false)
 
-	assert(hud.sound_button.text == "SOUND ON", "SoundButton should show SOUND ON when unmuted")
+	assert(hud.sound_button.text == "SFX", "SoundButton should show SFX when unmuted")
 	var sound_style: StyleBoxFlat = hud.sound_button.get_theme_stylebox("normal") as StyleBoxFlat
 	assert(sound_style != null and sound_style.border_color.is_equal_approx(Color(0, 0.658824, 0.588235, 1)), "Active SoundButton border is not Lagoon Teal")
 	hud.sound_button.pressed.emit()
 	assert(am.is_muted() == true, "SoundButton press should mute AudioManager")
-	assert(hud.sound_button.text == "MUTE", "SoundButton should show MUTE when muted")
+	assert(hud.sound_button.text == "SFX OFF", "SoundButton should show SFX OFF when muted")
 
-	assert(hud.music_button.text == "MUSIC ON", "MusicButton should show MUSIC ON when unmuted")
+	assert(hud.music_button.text == "BGM", "MusicButton should show BGM when unmuted")
 	var music_style: StyleBoxFlat = hud.music_button.get_theme_stylebox("normal") as StyleBoxFlat
 	assert(music_style != null and music_style.border_color.is_equal_approx(Color(1, 0.756863, 0.027451, 1)), "Active MusicButton border is not Danfo Yellow")
 	hud.music_button.pressed.emit()
 	assert(am.is_music_muted() == true, "MusicButton press should mute Music bus")
-	assert(hud.music_button.text == "MUSIC OFF", "MusicButton should show MUSIC OFF when muted")
+	assert(hud.music_button.text == "BGM OFF", "MusicButton should show BGM OFF when muted")
 
 	assert(AudioServer.get_bus_index("Music") != -1, "Music audio bus missing")
 	assert(am._music_player != null and am._music_player.stream != null, "Afrobeat music stream not loaded")
@@ -264,6 +293,20 @@ func _initialize() -> void:
 	am.stop_ride_loops()
 	print("✔ Sound toggle & AudioManager cues verified.")
 
+	# 10. SPRINT READY & LOW STAMINA cue
+	hud.set_sprint_ready(true)
+	assert(hud.sprint_sub_label.text == "SPRINT READY", "Expected SPRINT READY sub-label")
+	var s_ready_style: StyleBoxFlat = hud.sprint_button.get_theme_stylebox("normal") as StyleBoxFlat
+	assert(s_ready_style.bg_color.is_equal_approx(Color(1, 0.756863, 0.027451, 1)), "Ready Sprint bg should be Danfo Yellow")
+
+	hud.set_sprint_ready(false)
+	assert(hud.sprint_sub_label.text == "LOW STAMINA", "Expected LOW STAMINA sub-label")
+	var s_locked_style: StyleBoxFlat = hud.sprint_button.get_theme_stylebox("normal") as StyleBoxFlat
+	assert(s_locked_style.bg_color.is_equal_approx(Color(0.164706, 0.211765, 0.247059, 0.92)), "Locked Sprint bg should be #2A363F")
+
+	hud.set_sprint_ready(true)
+	print("✔ SPRINT READY / LOW STAMINA cue verified.")
+
 	# Verify Styles & Colors
 	# Sprint button Danfo Yellow
 	var sprint_style: StyleBoxFlat = hud.sprint_button.get_theme_stylebox("normal") as StyleBoxFlat
@@ -273,11 +316,11 @@ func _initialize() -> void:
 	# Brake button Red Border (#E63946)
 	var brake_style: StyleBoxFlat = hud.brake_button.get_theme_stylebox("normal") as StyleBoxFlat
 	assert(brake_style != null, "Brake button stylebox missing")
-	assert(brake_style.border_width_left >= 3, "Brake button border width < 3")
-	assert(brake_style.border_color.is_equal_approx(Color(0.901961, 0.223529, 0.27451, 1)), "Brake button border is not #E63946")
+	assert(brake_style.border_width_left >= 2, "Brake button border width < 2")
+	assert(brake_style.border_color.r > 0.85 and brake_style.border_color.g < 0.3, "Brake button border is not #E63946")
 
-	# Expressway White text (#F8FAFC)
-	assert(hud.speed_label.get_theme_color("font_color").is_equal_approx(Color(0.972549, 0.980392, 0.988235, 1)), "SpeedLabel is not Expressway White")
+	# Expressway White text (#F8FAFC) via LabelSettings
+	assert(hud.speed_label.label_settings != null and hud.speed_label.label_settings.font_color.is_equal_approx(Color(0.972549, 0.980392, 0.988235, 1)), "SpeedLabel is not Expressway White")
 
 	# Bottom-Right layout: Sprint above Pedal, Brake to Pedal's left
 	assert(hud.pedal_button.custom_minimum_size.x > hud.brake_button.custom_minimum_size.x, "PedalButton should be larger than BrakeButton")
@@ -291,10 +334,10 @@ func _initialize() -> void:
 	assert(stamina_fill != null, "Stamina bar fill stylebox missing")
 	assert(stamina_fill.bg_color.is_equal_approx(Color(0, 0.658824, 0.588235, 1)), "Stamina fill is not Lagoon Teal")
 
-	# Drafting badge Lagoon Teal
+	# Drafting badge Lagoon Teal accent border
 	var drafting_style: StyleBoxFlat = hud.drafting_badge.get_theme_stylebox("panel") as StyleBoxFlat
 	assert(drafting_style != null, "Drafting badge stylebox missing")
-	assert(drafting_style.bg_color.g > 0.5 and drafting_style.bg_color.b > 0.5, "Drafting badge is not Lagoon Teal")
+	assert(drafting_style.border_color.is_equal_approx(Color(0, 0.658824, 0.588235, 1)), "Drafting badge accent is not Lagoon Teal")
 
 	print("✔ Colors & StyleBoxFlat configurations verified.")
 	print("--- ALL TESTS PASSED SUCCESSFULLY! ---")

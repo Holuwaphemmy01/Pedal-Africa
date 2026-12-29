@@ -1,20 +1,17 @@
 extends Node
-## Autoload singleton synthesizing mobile-friendly 22050 Hz 16-bit mono WAV SFX
-## and managing pooled AudioStreamPlayer channels plus mute persistence.
+## Autoload singleton synthesizing ultra-lightweight 11025 Hz 16-bit mono WAV SFX
+## (<= 0.18 s per buffer, pre-baked once without blocking startup), throttled mixer updates,
+## looping Afrobeats race music on a dedicated Music bus, and mute persistence.
 
 signal mute_changed(is_muted: bool)
 signal music_mute_changed(is_music_muted: bool)
 
-const MIX_RATE: int = 22050
+const MIX_RATE: int = 11025
 const SFX_POOL_SIZE: int = 6
+const MIXER_UPDATE_EPSILON: float = 0.02
 const DANFO_HORN_COOLDOWN: float = 4.0
 const STAMINA_WARN_COOLDOWN: float = 0.35
-const BUMP_COOLDOWN: float = 0.14
-
-const SAVE_PATH: String = "user://pedal_africa_save.cfg"
-const SAVE_SECTION: String = "audio"
-const SAVE_KEY_MUTED: String = "audio_muted"
-const SAVE_KEY_MUSIC_MUTED: String = "music_muted"
+const BUMP_COOLDOWN: float = 0.35
 
 const BUS_INDEX: int = 0
 const MUSIC_BUS_NAME: String = "Music"
@@ -57,6 +54,13 @@ var _draft_fade: float = 0.0
 var _danfo_horn_timer: float = 0.0
 var _stamina_warn_timer: float = 0.0
 var _bump_timer: float = 0.0
+
+# Cached mixer parameters to avoid flooding Android's audio mixer every frame
+var _last_pedal_db: float = SILENT_DB
+var _last_pedal_pitch: float = 1.0
+var _last_coast_db: float = SILENT_DB
+var _last_coast_pitch: float = 1.0
+var _last_draft_db: float = SILENT_DB
 
 
 func _ready() -> void:
@@ -104,7 +108,8 @@ func _build_music_player() -> void:
 				elif stream is AudioStreamOggVorbis:
 					(stream as AudioStreamOggVorbis).loop = true
 				_music_player.stream = stream
-				_music_player.play()
+				if not _music_player.playing:
+					_music_player.play()
 				break
 
 
@@ -116,7 +121,6 @@ func _process(delta: float) -> void:
 	if _bump_timer > 0.0:
 		_bump_timer = maxf(0.0, _bump_timer - delta)
 
-	# Smooth fade for slipstream wind loop
 	var target_draft: float = 1.0 if _draft_active else 0.0
 	if not is_equal_approx(_draft_fade, target_draft):
 		var fade_rate: float = 5.5 if _draft_active else 3.8
@@ -126,9 +130,13 @@ func _process(delta: float) -> void:
 		if _draft_fade > 0.01:
 			if not _draft_loop_player.playing:
 				_draft_loop_player.play()
-			_draft_loop_player.volume_db = lerpf(-34.0, -10.5, _draft_fade)
+			var next_db: float = lerpf(-34.0, -10.5, _draft_fade)
+			if absf(next_db - _last_draft_db) > MIXER_UPDATE_EPSILON:
+				_draft_loop_player.volume_db = next_db
+				_last_draft_db = next_db
 		elif _draft_loop_player.playing:
 			_draft_loop_player.stop()
+			_last_draft_db = SILENT_DB
 
 
 func _build_players() -> void:
@@ -203,37 +211,55 @@ func play_countdown(step: int) -> void:
 		_play_one_shot(_buf_countdown_tick, -7.0, 1.0)
 
 
-## Updates continuous chain/tire hum (pedaling) and freewheel clicking (coasting) from speed_ratio.
+## Updates continuous chain/tire hum (pedaling) and freewheel clicking (coasting) with delta-throttled mixer writes.
 func update_ride_audio(speed_ratio: float, is_pedaling: bool, is_sprinting: bool) -> void:
 	var ratio: float = clampf(speed_ratio, 0.0, 1.35)
 	if ratio <= 0.02:
 		if _pedal_loop_player and _pedal_loop_player.playing:
 			_pedal_loop_player.stop()
+			_last_pedal_db = SILENT_DB
 		if _coast_loop_player and _coast_loop_player.playing:
 			_coast_loop_player.stop()
+			_last_coast_db = SILENT_DB
 		return
 
 	var active_drive: bool = is_pedaling or is_sprinting
+	var clamped_ratio: float = clampf(ratio, 0.0, 1.0)
+
 	if _pedal_loop_player:
-		if not _pedal_loop_player.playing:
-			_pedal_loop_player.play()
-		var target_pedal_db: float = lerpf(-28.0, -14.5 if is_sprinting else -18.0, clampf(ratio, 0.0, 1.0))
-		if not active_drive:
-			target_pedal_db -= 9.5
-		_pedal_loop_player.volume_db = lerpf(_pedal_loop_player.volume_db, target_pedal_db, 0.22)
-		var base_pitch: float = lerpf(0.75, 1.28, clampf(ratio, 0.0, 1.0))
-		if is_sprinting:
-			base_pitch *= 1.10
-		_pedal_loop_player.pitch_scale = lerpf(_pedal_loop_player.pitch_scale, base_pitch, 0.20)
+		if active_drive:
+			if not _pedal_loop_player.playing:
+				_pedal_loop_player.play()
+			var target_db: float = lerpf(-26.0, -14.5 if is_sprinting else -18.0, clamped_ratio)
+			var next_db: float = lerpf(_last_pedal_db, target_db, 0.22)
+			if absf(next_db - _last_pedal_db) > MIXER_UPDATE_EPSILON:
+				_pedal_loop_player.volume_db = next_db
+				_last_pedal_db = next_db
+			var target_pitch: float = lerpf(0.78, 1.26, clamped_ratio) * (1.10 if is_sprinting else 1.0)
+			var next_pitch: float = lerpf(_last_pedal_pitch, target_pitch, 0.20)
+			if absf(next_pitch - _last_pedal_pitch) > MIXER_UPDATE_EPSILON:
+				_pedal_loop_player.pitch_scale = next_pitch
+				_last_pedal_pitch = next_pitch
+		elif _pedal_loop_player.playing:
+			_pedal_loop_player.stop()
+			_last_pedal_db = SILENT_DB
 
 	if _coast_loop_player:
-		if not _coast_loop_player.playing:
-			_coast_loop_player.play()
-		var target_coast_db: float = SILENT_DB
 		if not active_drive:
-			target_coast_db = lerpf(-30.0, -17.5, clampf(ratio, 0.0, 1.0))
-		_coast_loop_player.volume_db = lerpf(_coast_loop_player.volume_db, target_coast_db, 0.25)
-		_coast_loop_player.pitch_scale = lerpf(0.70, 1.45, clampf(ratio, 0.0, 1.0))
+			if not _coast_loop_player.playing:
+				_coast_loop_player.play()
+			var target_coast_db: float = lerpf(-28.0, -17.5, clamped_ratio)
+			var next_coast_db: float = lerpf(_last_coast_db, target_coast_db, 0.25)
+			if absf(next_coast_db - _last_coast_db) > MIXER_UPDATE_EPSILON:
+				_coast_loop_player.volume_db = next_coast_db
+				_last_coast_db = next_coast_db
+			var target_coast_pitch: float = lerpf(0.75, 1.40, clamped_ratio)
+			if absf(target_coast_pitch - _last_coast_pitch) > MIXER_UPDATE_EPSILON:
+				_coast_loop_player.pitch_scale = target_coast_pitch
+				_last_coast_pitch = target_coast_pitch
+		elif _coast_loop_player.playing:
+			_coast_loop_player.stop()
+			_last_coast_db = SILENT_DB
 
 
 ## Fades the band-passed slipstream wind loop in or out.
@@ -245,6 +271,9 @@ func set_drafting_audio(active: bool) -> void:
 func stop_ride_loops() -> void:
 	_draft_active = false
 	_draft_fade = 0.0
+	_last_pedal_db = SILENT_DB
+	_last_coast_db = SILENT_DB
+	_last_draft_db = SILENT_DB
 	if _pedal_loop_player:
 		_pedal_loop_player.stop()
 		_pedal_loop_player.volume_db = SILENT_DB
@@ -300,6 +329,8 @@ func play_ui_click() -> void:
 func set_music_ducked(ducked: bool, fade_duration: float = 0.28) -> void:
 	if not _music_player:
 		return
+	if _music_player.stream and not _music_player.playing:
+		_music_player.play()
 	var target_db: float = MUSIC_DUCK_DB if ducked else MUSIC_BASE_DB
 	if _music_duck_tween and _music_duck_tween.is_running():
 		_music_duck_tween.kill()
@@ -345,13 +376,8 @@ func toggle_music_mute() -> bool:
 
 
 func _load_mute_state() -> void:
-	var cfg := ConfigFile.new()
-	if cfg.load(SAVE_PATH) == OK:
-		muted = bool(cfg.get_value(SAVE_SECTION, SAVE_KEY_MUTED, false))
-		music_muted = bool(cfg.get_value(SAVE_SECTION, SAVE_KEY_MUSIC_MUTED, false))
-	else:
-		muted = false
-		music_muted = false
+	muted = SaveManager.get_sfx_muted()
+	music_muted = SaveManager.get_music_muted()
 	AudioServer.set_bus_mute(BUS_INDEX, muted)
 	if _music_bus_index != -1:
 		AudioServer.set_bus_mute(_music_bus_index, music_muted)
@@ -360,14 +386,11 @@ func _load_mute_state() -> void:
 
 
 func _save_mute_state() -> void:
-	var cfg := ConfigFile.new()
-	cfg.load(SAVE_PATH)
-	cfg.set_value(SAVE_SECTION, SAVE_KEY_MUTED, muted)
-	cfg.set_value(SAVE_SECTION, SAVE_KEY_MUSIC_MUTED, music_muted)
-	cfg.save(SAVE_PATH)
+	SaveManager.set_sfx_muted(muted)
+	SaveManager.set_music_muted(music_muted)
 
 
-# --- Procedural 22050 Hz 16-bit Mono AudioStreamWAV Generators ---
+# --- Ultra-Short 11025 Hz 16-bit Mono AudioStreamWAV Generators (<= 0.18s each) ---
 
 func _make_wav(samples: PackedFloat32Array, loop_forward: bool = false) -> AudioStreamWAV:
 	var n: int = samples.size()
@@ -389,35 +412,30 @@ func _make_wav(samples: PackedFloat32Array, loop_forward: bool = false) -> Audio
 
 
 func _synth_countdown_tick() -> AudioStreamWAV:
-	var dur: float = 0.14
-	var n: int = int(dur * MIX_RATE)
+	var n: int = int(0.14 * MIX_RATE)
 	var buf := PackedFloat32Array()
 	buf.resize(n)
 	for i in range(n):
 		var t: float = float(i) / MIX_RATE
 		var env: float = minf(1.0, t / 0.008) * exp(-t * 14.0)
-		var sig: float = 0.78 * sin(TAU * 520.0 * t) + 0.14 * sin(TAU * 1040.0 * t)
-		buf[i] = sig * env * 0.65
+		buf[i] = (0.78 * sin(TAU * 520.0 * t) + 0.14 * sin(TAU * 1040.0 * t)) * env * 0.65
 	return _make_wav(buf)
 
 
 func _synth_countdown_go() -> AudioStreamWAV:
-	var dur: float = 0.32
-	var n: int = int(dur * MIX_RATE)
+	var n: int = int(0.18 * MIX_RATE)
 	var buf := PackedFloat32Array()
 	buf.resize(n)
 	for i in range(n):
 		var t: float = float(i) / MIX_RATE
-		var env: float = minf(1.0, t / 0.010) * exp(-t * 7.5)
-		var sig: float = 0.52 * sin(TAU * 780.0 * t) + 0.48 * sin(TAU * 1040.0 * t)
-		buf[i] = sig * env * 0.70
+		var env: float = minf(1.0, t / 0.008) * exp(-t * 10.0)
+		buf[i] = (0.52 * sin(TAU * 780.0 * t) + 0.48 * sin(TAU * 1040.0 * t)) * env * 0.70
 	return _make_wav(buf)
 
 
 func _synth_pedal_hum() -> AudioStreamWAV:
-	# 0.80 s seamless loop: warm road tire hum + subtle chain cadence overtone
-	var dur: float = 0.80
-	var n: int = int(dur * MIX_RATE)
+	# 0.15 s seamless loop (exact 60 Hz * 9 cycles = 9, 120 Hz * 18 cycles)
+	var n: int = int(0.15 * MIX_RATE)
 	var buf := PackedFloat32Array()
 	buf.resize(n)
 	var rng := RandomNumberGenerator.new()
@@ -425,44 +443,30 @@ func _synth_pedal_hum() -> AudioStreamWAV:
 	var lp: float = 0.0
 	for i in range(n):
 		var t: float = float(i) / MIX_RATE
-		# Exact integer cycles over 0.80s (60 Hz = 48 cycles, 120 Hz = 96 cycles, 5 Hz cadence = 4 cycles)
-		var hum: float = 0.55 * sin(TAU * 60.0 * t) + 0.25 * sin(TAU * 120.0 * t) + 0.12 * sin(TAU * 180.0 * t)
-		var mod: float = 0.82 + 0.18 * sin(TAU * 5.0 * t)
-		var n_raw: float = rng.randf_range(-1.0, 1.0)
-		lp = lerpf(lp, n_raw, 0.07)
-		buf[i] = (hum * 0.45 + lp * 0.35) * mod * 0.55
-	# Crossfade tail 256 samples for click-free loop wrap
-	_crossfade_loop(buf, 256)
+		var hum: float = 0.58 * sin(TAU * 60.0 * t) + 0.28 * sin(TAU * 120.0 * t)
+		lp = lerpf(lp, rng.randf_range(-1.0, 1.0), 0.10)
+		buf[i] = (hum * 0.45 + lp * 0.30) * 0.55
+	_crossfade_loop(buf, 96)
 	return _make_wav(buf, true)
 
 
 func _synth_freewheel_click() -> AudioStreamWAV:
-	# 0.80 s seamless loop with 16 soft crisp ratchet clicks (20 clicks/sec base)
-	var dur: float = 0.80
-	var n: int = int(dur * MIX_RATE)
+	# 0.16 s seamless loop with 3 soft ratchet ticks (~18.75 clicks/s)
+	var n: int = int(0.16 * MIX_RATE)
 	var buf := PackedFloat32Array()
 	buf.resize(n)
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 5052
-	var clicks: int = 16
-	var step: int = n / clicks
-	var hp_prev: float = 0.0
+	var step: int = maxi(1, n / 3)
 	for i in range(n):
 		var local_i: int = i % step
 		var lt: float = float(local_i) / MIX_RATE
-		var tick_env: float = exp(-lt * 220.0) if local_i < 160 else 0.0
-		var click_sig: float = (sin(TAU * 2400.0 * lt) * 0.65 + rng.randf_range(-0.35, 0.35)) * tick_env
-		var air: float = rng.randf_range(-1.0, 1.0)
-		var hp: float = air - hp_prev
-		hp_prev = lerpf(hp_prev, air, 0.25)
-		buf[i] = (click_sig * 0.55 + hp * 0.04) * 0.70
+		var env: float = exp(-lt * 200.0) if local_i < 90 else 0.0
+		buf[i] = sin(TAU * 2200.0 * lt) * env * 0.42
 	return _make_wav(buf, true)
 
 
 func _synth_draft_wind() -> AudioStreamWAV:
-	# 1.0 s band-passed air slipstream loop
-	var dur: float = 1.0
-	var n: int = int(dur * MIX_RATE)
+	# 0.18 s seamless band-passed slipstream wind loop
+	var n: int = int(0.18 * MIX_RATE)
 	var buf := PackedFloat32Array()
 	buf.resize(n)
 	var rng := RandomNumberGenerator.new()
@@ -470,91 +474,66 @@ func _synth_draft_wind() -> AudioStreamWAV:
 	var lp: float = 0.0
 	var bp: float = 0.0
 	for i in range(n):
-		var t: float = float(i) / MIX_RATE
 		var white: float = rng.randf_range(-1.0, 1.0)
-		lp = lerpf(lp, white, 0.12)
-		bp = lerpf(bp, white - lp, 0.16)
-		var flutter: float = 0.88 + 0.12 * sin(TAU * 4.0 * t)
-		buf[i] = clampf(bp * 2.4 * flutter, -0.85, 0.85)
-	_crossfade_loop(buf, 512)
+		lp = lerpf(lp, white, 0.14)
+		bp = lerpf(bp, white - lp, 0.18)
+		buf[i] = clampf(bp * 2.2, -0.82, 0.82)
+	_crossfade_loop(buf, 128)
 	return _make_wav(buf, true)
 
 
 func _synth_sprint_burst() -> AudioStreamWAV:
-	var dur: float = 0.36
-	var n: int = int(dur * MIX_RATE)
+	var n: int = int(0.18 * MIX_RATE)
 	var buf := PackedFloat32Array()
 	buf.resize(n)
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 8824
 	var phase: float = 0.0
-	var lp: float = 0.0
 	for i in range(n):
-		var t: float = float(i) / MIX_RATE
-		var p: float = t / dur
-		var freq: float = lerpf(240.0, 760.0, p * p)
-		phase += TAU * freq / MIX_RATE
-		var env: float = minf(1.0, p / 0.12) * pow(maxf(0.0, 1.0 - p), 0.75)
-		lp = lerpf(lp, rng.randf_range(-1.0, 1.0), lerpf(0.06, 0.28, p))
-		buf[i] = (0.55 * sin(phase) + 0.55 * lp) * env * 0.72
+		var p: float = float(i) / float(n)
+		phase += TAU * lerpf(260.0, 740.0, p * p) / MIX_RATE
+		var env: float = minf(1.0, p / 0.15) * (1.0 - p)
+		buf[i] = sin(phase) * env * 0.65
 	return _make_wav(buf)
 
 
 func _synth_stamina_warn() -> AudioStreamWAV:
-	# Subtle muted double-pulse (0.24 s)
-	var dur: float = 0.24
-	var n: int = int(dur * MIX_RATE)
+	var n: int = int(0.16 * MIX_RATE)
 	var buf := PackedFloat32Array()
 	buf.resize(n)
 	for i in range(n):
 		var t: float = float(i) / MIX_RATE
-		var env1: float = minf(1.0, t / 0.008) * exp(-t * 34.0) if t < 0.09 else 0.0
-		var t2: float = t - 0.11
-		var env2: float = (minf(1.0, t2 / 0.008) * exp(-t2 * 30.0)) if t2 >= 0.0 else 0.0
-		var env: float = env1 + env2
-		var sig: float = 0.75 * sin(TAU * 230.0 * t) + 0.25 * sin(TAU * 345.0 * t)
-		buf[i] = sig * env * 0.55
+		var e1: float = exp(-t * 36.0) if t < 0.065 else 0.0
+		var t2: float = t - 0.08
+		var e2: float = exp(-t2 * 32.0) if t2 >= 0.0 else 0.0
+		buf[i] = sin(TAU * 230.0 * t) * (e1 + e2) * 0.50
 	return _make_wav(buf)
 
 
 func _synth_bump() -> AudioStreamWAV:
-	# Low impact thud (0.20 s)
-	var dur: float = 0.20
-	var n: int = int(dur * MIX_RATE)
+	var n: int = int(0.14 * MIX_RATE)
 	var buf := PackedFloat32Array()
 	buf.resize(n)
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 9103
 	var phase: float = 0.0
-	var lp: float = 0.0
 	for i in range(n):
 		var t: float = float(i) / MIX_RATE
-		var freq: float = lerpf(118.0, 42.0, minf(1.0, t / 0.14))
-		phase += TAU * freq / MIX_RATE
-		lp = lerpf(lp, rng.randf_range(-1.0, 1.0), 0.14)
-		var env: float = minf(1.0, t / 0.005) * exp(-t * 19.0)
-		buf[i] = clampf((0.82 * sin(phase) + 0.45 * lp) * env * 0.90, -0.95, 0.95)
+		phase += TAU * lerpf(118.0, 42.0, minf(1.0, t / 0.11)) / MIX_RATE
+		var env: float = minf(1.0, t / 0.005) * exp(-t * 22.0)
+		buf[i] = clampf(sin(phase) * env * 0.85, -0.92, 0.92)
 	return _make_wav(buf)
 
 
 func _synth_danfo_horn() -> AudioStreamWAV:
-	# Iconic double-beep two-tone Lagos Danfo horn (0.36 s)
-	var dur: float = 0.36
-	var n: int = int(dur * MIX_RATE)
+	var n: int = int(0.18 * MIX_RATE)
 	var buf := PackedFloat32Array()
 	buf.resize(n)
 	for i in range(n):
 		var t: float = float(i) / MIX_RATE
 		var env: float = 0.0
-		if t < 0.11:
-			env = minf(1.0, t / 0.008) * minf(1.0, (0.11 - t) / 0.015)
-		elif t >= 0.16 and t <= 0.34:
-			var t2: float = t - 0.16
-			env = minf(1.0, t2 / 0.008) * minf(1.0, (0.34 - t) / 0.025)
-		# Dual brassy frequencies (~365 Hz + ~455 Hz) with soft odd harmonics
-		var w1: float = sin(TAU * 365.0 * t) + 0.32 * sin(TAU * 730.0 * t) + 0.16 * sin(TAU * 1095.0 * t)
-		var w2: float = sin(TAU * 455.0 * t) + 0.28 * sin(TAU * 910.0 * t) + 0.14 * sin(TAU * 1365.0 * t)
-		buf[i] = clampf((0.52 * w1 + 0.48 * w2) * env * 0.45, -0.92, 0.92)
+		if t < 0.07:
+			env = minf(1.0, t / 0.006)
+		elif t >= 0.095:
+			env = minf(1.0, (t - 0.095) / 0.006) * minf(1.0, (0.18 - t) / 0.015)
+		var sig: float = 0.52 * sin(TAU * 365.0 * t) + 0.48 * sin(TAU * 455.0 * t)
+		buf[i] = sig * env * 0.50
 	return _make_wav(buf)
 
 
@@ -567,36 +546,31 @@ func _synth_finish_standard() -> AudioStreamWAV:
 
 
 func _synth_three_note_fanfare(f1: float, f2: float, f3: float) -> AudioStreamWAV:
-	var dur: float = 0.65
-	var n: int = int(dur * MIX_RATE)
+	var n: int = int(0.18 * MIX_RATE)
 	var buf := PackedFloat32Array()
 	buf.resize(n)
-	var starts: Array[float] = [0.0, 0.13, 0.26]
+	var starts: Array[float] = [0.0, 0.055, 0.11]
 	var freqs: Array[float] = [f1, f2, f3]
-	var decays: Array[float] = [11.0, 11.0, 5.5]
 	for i in range(n):
 		var t: float = float(i) / MIX_RATE
 		var val: float = 0.0
 		for k in range(3):
 			var dt: float = t - starts[k]
 			if dt >= 0.0:
-				var env: float = minf(1.0, dt / 0.010) * exp(-dt * decays[k])
-				var tone: float = 0.78 * sin(TAU * freqs[k] * dt) + 0.22 * sin(TAU * freqs[k] * 2.0 * dt)
-				val += tone * env
+				var env: float = minf(1.0, dt / 0.006) * exp(-dt * 18.0)
+				val += (0.78 * sin(TAU * freqs[k] * dt) + 0.22 * sin(TAU * freqs[k] * 2.0 * dt)) * env
 		buf[i] = clampf(val * 0.42, -0.92, 0.92)
 	return _make_wav(buf)
 
 
 func _synth_ui_click() -> AudioStreamWAV:
-	var dur: float = 0.036
-	var n: int = int(dur * MIX_RATE)
+	var n: int = int(0.03 * MIX_RATE)
 	var buf := PackedFloat32Array()
 	buf.resize(n)
 	for i in range(n):
 		var t: float = float(i) / MIX_RATE
 		var env: float = minf(1.0, t / 0.002) * exp(-t * 95.0)
-		var sig: float = 0.65 * sin(TAU * 1350.0 * t) + 0.35 * sin(TAU * 2200.0 * t)
-		buf[i] = sig * env * 0.60
+		buf[i] = (0.65 * sin(TAU * 1350.0 * t) + 0.35 * sin(TAU * 2200.0 * t)) * env * 0.60
 	return _make_wav(buf)
 
 

@@ -52,11 +52,14 @@ extends CharacterBody3D
 
 @export_group("Physics")
 @export var gravity: float = 24.0
-@export var wall_deflect_strength: float = 7.5
-@export var max_lateral_offset: float = 6.2
+@export var wall_deflect_strength: float = 9.0
+@export var max_lateral_offset: float = 5.6
 @export var route_path_node: NodePath = NodePath("../RoutePath")
 
 var stamina: float = 100.0
+var stamina_ratio: float:
+	get:
+		return clampf(stamina / maxf(1.0, max_stamina), 0.0, 1.0)
 var current_speed: float = 0.0
 var top_speed_mps: float = 0.0
 var is_sprinting: bool = false
@@ -75,8 +78,18 @@ var _bob_time: float = 0.0
 var _camera_shake: float = 0.0
 var _traffic_hit_cooldown: float = 0.0
 var _wall_bump_cooldown: float = 0.0
+var _debug_col_timer: float = 0.0
 var _danfo_check_timer: float = 0.0
 var _sprint_burst_timer: float = 0.0
+var _cached_track_frame: Dictionary = {
+	"offset": 0.0,
+	"seg_pos": Vector3.ZERO,
+	"fwd": Vector3(0.0, 0.0, -1.0),
+	"right": Vector3(1.0, 0.0, 0.0),
+	"longitudinal": 0.0,
+	"lateral": 0.0,
+	"distance": 0.0,
+}
 var _prev_sprint_held: bool = false
 var _camera_world_yaw: float = 0.0
 var _camera_base_offset: Vector3 = Vector3.ZERO
@@ -114,7 +127,11 @@ func _ready() -> void:
 	_camera_world_yaw = global_rotation.y
 	steering_assembly = get_node_or_null("BikeVisuals/SteeringAssembly") as Node3D
 	front_wheel_pivot = get_node_or_null("BikeVisuals/SteeringAssembly/FrontWheelPivot") as Node3D
+	if not front_wheel_pivot:
+		front_wheel_pivot = get_node_or_null("BikeVisuals/RoadBikeModel/FrontWheel") as Node3D
 	rear_wheel_pivot = get_node_or_null("BikeVisuals/RearWheelPivot") as Node3D
+	if not rear_wheel_pivot:
+		rear_wheel_pivot = get_node_or_null("BikeVisuals/RoadBikeModel/RearWheel") as Node3D
 	crank_pivot = get_node_or_null("BikeVisuals/CrankPivot") as Node3D
 	if not _route_path:
 		set_route_path(get_node_or_null(route_path_node) as Path3D)
@@ -124,6 +141,7 @@ func _ready() -> void:
 		_camera_base_offset = chase_camera.position
 		_camera_base_pitch = chase_camera.rotation.x
 		chase_camera.fov = camera_base_fov
+	apply_colorway(SaveManager.get_selected_colorway())
 
 
 func _audio() -> Node:
@@ -135,6 +153,8 @@ func _physics_process(delta: float) -> void:
 		_traffic_hit_cooldown = maxf(0.0, _traffic_hit_cooldown - delta)
 	if _wall_bump_cooldown > 0.0:
 		_wall_bump_cooldown = maxf(0.0, _wall_bump_cooldown - delta)
+	if _debug_col_timer > 0.0:
+		_debug_col_timer = maxf(0.0, _debug_col_timer - delta)
 	if _danfo_check_timer > 0.0:
 		_danfo_check_timer = maxf(0.0, _danfo_check_timer - delta)
 
@@ -145,7 +165,8 @@ func _physics_process(delta: float) -> void:
 		is_sprinting = false
 		_sprint_burst_timer = 0.0
 		_lean_angle_deg = move_toward(_lean_angle_deg, 0.0, lean_return_speed_deg * delta)
-		_enforce_track_bounds(delta)
+		_refresh_track_frame()
+		_enforce_track_bounds(delta, false)
 		_update_visuals_and_camera(delta, 0.0)
 		if am:
 			am.update_ride_audio(0.0, false, false)
@@ -180,7 +201,7 @@ func _physics_process(delta: float) -> void:
 		_check_danfo_pass_horn()
 
 	_update_lean_steering(delta, steer_input)
-	_apply_movement_and_wall_slide(delta)
+	_apply_movement_and_wall_slide(delta, pedal_held or is_sprinting)
 	_update_visuals_and_camera(delta, steer_input)
 
 
@@ -267,42 +288,44 @@ func _update_lean_steering(delta: float, steer_input: float) -> void:
 	rotate_y(turn_rate * delta)
 
 
-func _apply_movement_and_wall_slide(delta: float) -> void:
+func _apply_movement_and_wall_slide(delta: float, is_driving: bool) -> void:
 	var forward_dir: Vector3 = -global_transform.basis.z
 	forward_dir.y = 0.0
 	forward_dir = forward_dir.normalized()
 
+	var pre_move_speed: float = current_speed
 	velocity.x = forward_dir.x * current_speed
 	velocity.z = forward_dir.z * current_speed
 	velocity.y = 0.0
 
 	move_and_slide()
+	_refresh_track_frame()
 
-	if not _handle_traffic_collisions(delta, forward_dir) and is_on_wall() and current_speed > 0.1:
-		var wall_normal: Vector3 = get_wall_normal()
-		wall_normal.y = 0.0
-		if wall_normal.length_squared() > 0.0001:
-			wall_normal = wall_normal.normalized()
-			var tangent: Vector3 = forward_dir - wall_normal * forward_dir.dot(wall_normal)
-			if tangent.length_squared() > 0.0001:
-				tangent = tangent.normalized()
-				var impact: float = clampf(-forward_dir.dot(wall_normal), 0.0, 1.0)
-				var target_yaw: float = atan2(-tangent.x, -tangent.z)
-				global_rotation.y = lerp_angle(
-					global_rotation.y,
-					target_yaw,
-					clampf(wall_deflect_strength * (0.4 + impact) * delta, 0.0, 1.0)
-				)
-				var penalty_factor: float = lerpf(0.992, 0.82, impact)
-				current_speed = maxf(2.5, current_speed * penalty_factor)
-				_lean_angle_deg = move_toward(_lean_angle_deg, 0.0, 180.0 * delta)
-				if impact > 0.08 and _wall_bump_cooldown <= 0.0:
-					var am: Node = _audio()
-					if am:
-						am.play_bump()
-					_wall_bump_cooldown = 0.45
+	# Log any slide collider at most once per 0.5 s to verify no invisible prop blocks the bike
+	if get_slide_collision_count() > 0 and _debug_col_timer <= 0.0:
+		for i in range(get_slide_collision_count()):
+			var col_obj: Object = get_slide_collision(i).get_collider()
+			if col_obj is Node:
+				var c_node := col_obj as Node
+				if c_node.name != "GroundPlane":
+					print("[PlayerBike] Slide collision with: ", c_node.name)
+					_debug_col_timer = 0.5
+					break
 
-	_enforce_track_bounds(delta)
+	if not _handle_traffic_collisions(delta, forward_dir) and is_on_wall() and pre_move_speed > 0.05:
+		# Never let is_on_wall() lock or zero forward speed; smoothly guide inward along RoutePath
+		var road_fwd: Vector3 = _cached_track_frame.fwd
+		var road_right: Vector3 = _cached_track_frame.right
+		var lateral: float = float(_cached_track_frame.lateral)
+		var toward_center: Vector3 = road_right * (-1.0 if lateral > 0.0 else 1.0)
+		global_position += toward_center * (2.0 * delta)
+		var glide_dir: Vector3 = (road_fwd + toward_center * 0.16).normalized()
+		var target_yaw: float = atan2(-glide_dir.x, -glide_dir.z)
+		global_rotation.y = lerp_angle(global_rotation.y, target_yaw, clampf(10.0 * delta, 0.0, 1.0))
+		current_speed = maxf(pre_move_speed * 0.75, 4.0) if is_driving else maxf(2.5, pre_move_speed * 0.85)
+		_lean_angle_deg = move_toward(_lean_angle_deg, 0.0, 200.0 * delta)
+
+	_enforce_track_bounds(delta, is_driving)
 
 
 func _handle_traffic_collisions(delta: float, forward_dir: Vector3) -> bool:
@@ -330,7 +353,7 @@ func _handle_traffic_collisions(delta: float, forward_dir: Vector3) -> bool:
 			n.y = 0.0
 		n = n.normalized() if n.length_squared() > 0.0001 else -forward_dir
 
-		var track_frame := _get_track_frame()
+		var track_frame := _cached_track_frame
 		var road_fwd: Vector3 = track_frame.fwd
 		var road_right: Vector3 = track_frame.right
 		var lateral: float = track_frame.lateral
@@ -386,7 +409,7 @@ func _handle_traffic_collisions(delta: float, forward_dir: Vector3) -> bool:
 	return hit_dynamic
 
 
-func _enforce_track_bounds(delta: float) -> void:
+func _enforce_track_bounds(delta: float, is_driving: bool) -> void:
 	# Strictly lock bike onto the y = 0.0 road plane so it can never fall below ground
 	global_position.y = 0.0
 	velocity.y = 0.0
@@ -394,44 +417,55 @@ func _enforce_track_bounds(delta: float) -> void:
 	if not _route_path or not _route_curve:
 		return
 
-	var frame := _get_track_frame()
-	var seg_pos: Vector3 = frame.seg_pos
-	var road_fwd: Vector3 = frame.fwd
-	var road_right: Vector3 = frame.right
-	var longitudinal: float = frame.longitudinal
-	var lateral: float = frame.lateral
+	var seg_pos: Vector3 = _cached_track_frame.seg_pos
+	var road_fwd: Vector3 = _cached_track_frame.fwd
+	var road_right: Vector3 = _cached_track_frame.right
+	var longitudinal: float = float(_cached_track_frame.longitudinal)
+	var lateral: float = float(_cached_track_frame.lateral)
 
 	var clamped_lat: float = clampf(lateral, -max_lateral_offset, max_lateral_offset)
 	var clamped_long: float = clampf(longitudinal, -5.0, 36.0)
-	var was_clamped: bool = not is_equal_approx(clamped_lat, lateral) or not is_equal_approx(clamped_long, longitudinal)
+	var hit_rail: bool = not is_equal_approx(clamped_lat, lateral)
+	var was_clamped: bool = hit_rail or not is_equal_approx(clamped_long, longitudinal)
 
 	if was_clamped:
-		var clamped_local: Vector3 = seg_pos + road_fwd * clamped_long + road_right * clamped_lat
+		var inward_sign: float = -signf(lateral) if hit_rail else 0.0
+		var rail_lat: float = clamped_lat + inward_sign * minf(0.12, 1.8 * delta)
+		var clamped_local: Vector3 = seg_pos + road_fwd * clamped_long + road_right * rail_lat
 		var clamped_world: Vector3 = _route_path.to_global(clamped_local)
 		clamped_world.y = 0.0
 		global_position = clamped_world
+		_cached_track_frame.lateral = rail_lat
 
-		if not is_equal_approx(clamped_lat, lateral):
-			# Guide heading gently back along the road so the bike slides cleanly instead of grinding
-			var inward: Vector3 = (road_fwd + road_right * (-signf(lateral) * 0.12)).normalized()
-			var target_yaw: float = atan2(-inward.x, -inward.z)
-			global_rotation.y = lerp_angle(global_rotation.y, target_yaw, clampf(8.0 * delta, 0.0, 1.0))
-			_lean_angle_deg = move_toward(_lean_angle_deg, 0.0, 180.0 * delta)
-			current_speed = maxf(2.5, current_speed * 0.985)
+		if hit_rail:
+			# Smooth path-rail guidance: align heading along RoutePath tangent, nudge inward,
+			# and retain at least 75% of normal cruise speed while pedaling.
+			var inward_dir: Vector3 = (road_fwd + road_right * (inward_sign * 0.14)).normalized()
+			var target_yaw: float = atan2(-inward_dir.x, -inward_dir.z)
+			global_rotation.y = lerp_angle(global_rotation.y, target_yaw, clampf(10.0 * delta, 0.0, 1.0))
+			_lean_angle_deg = move_toward(_lean_angle_deg, 0.0, 200.0 * delta)
+			if is_driving:
+				var min_cruise: float = minf(current_speed, max_pedal_speed * 0.75)
+				current_speed = maxf(min_cruise, current_speed * 0.992)
+			else:
+				current_speed = maxf(0.0, current_speed * 0.985)
 
 
-func _get_track_frame() -> Dictionary:
+func _refresh_track_frame() -> void:
 	if not _route_path or not _route_curve:
 		var fallback_fwd := -global_transform.basis.z
 		fallback_fwd.y = 0.0
 		fallback_fwd = fallback_fwd.normalized() if fallback_fwd.length_squared() > 0.0001 else Vector3(0.0, 0.0, -1.0)
-		return {
+		_cached_track_frame = {
+			"offset": 0.0,
 			"seg_pos": Vector3.ZERO,
 			"fwd": fallback_fwd,
 			"right": Vector3(-fallback_fwd.z, 0.0, fallback_fwd.x).normalized(),
 			"longitudinal": 0.0,
 			"lateral": 0.0,
+			"distance": 0.0,
 		}
+		return
 
 	var local_pos: Vector3 = _route_path.to_local(global_position)
 	local_pos.y = 0.0
@@ -440,21 +474,24 @@ func _get_track_frame() -> Dictionary:
 	seg_pos.y = 0.0
 
 	var fwd: Vector3
-	if offset + 0.5 <= _route_baked_len:
-		fwd = _route_curve.sample_baked(offset + 0.5) - seg_pos
+	if offset + 1.0 <= _route_baked_len:
+		fwd = _route_curve.sample_baked(offset + 1.0) - seg_pos
 	else:
-		fwd = seg_pos - _route_curve.sample_baked(maxf(0.0, offset - 0.5))
+		fwd = seg_pos - _route_curve.sample_baked(maxf(0.0, offset - 1.0))
 	fwd.y = 0.0
 	fwd = fwd.normalized() if fwd.length_squared() > 0.0001 else Vector3(0.0, 0.0, -1.0)
 
 	var right := Vector3(-fwd.z, 0.0, fwd.x).normalized()
 	var rel: Vector3 = local_pos - seg_pos
-	return {
+	var long_val: float = rel.dot(fwd)
+	_cached_track_frame = {
+		"offset": offset,
 		"seg_pos": seg_pos,
 		"fwd": fwd,
 		"right": right,
-		"longitudinal": rel.dot(fwd),
+		"longitudinal": long_val,
 		"lateral": rel.dot(right),
+		"distance": offset + maxf(0.0, long_val),
 	}
 
 
@@ -463,21 +500,23 @@ func set_route_path(path: Path3D) -> void:
 	if _route_path and _route_path.curve:
 		_route_curve = _route_path.curve
 		_route_baked_len = maxf(1.0, _route_curve.get_baked_length())
+		_refresh_track_frame()
 
 
 func set_drafting(active: bool) -> void:
 	_is_drafting = active
 
 
+func get_cached_path_offset() -> float:
+	return float(_cached_track_frame.offset)
+
+
 func get_track_progress_and_lane() -> Dictionary:
-	if not _route_path or not _route_curve:
-		return {"distance": 0.0, "lateral": 0.0}
-	var local_pos: Vector3 = _route_path.to_local(global_position)
-	local_pos.y = 0.0
-	var offset: float = _route_curve.get_closest_offset(local_pos)
-	var frame := _get_track_frame()
-	var total_dist: float = offset + maxf(0.0, float(frame.longitudinal))
-	return {"distance": total_dist, "lateral": float(frame.lateral)}
+	return {
+		"distance": float(_cached_track_frame.distance),
+		"lateral": float(_cached_track_frame.lateral),
+		"offset": float(_cached_track_frame.offset),
+	}
 
 
 func _update_visuals_and_camera(delta: float, steer_input: float) -> void:
@@ -594,6 +633,116 @@ func _is_sprint_held() -> bool:
 	return _touch_sprint or Input.is_key_pressed(KEY_SHIFT) or Input.is_key_pressed(KEY_SPACE)
 
 
+## Applies one of the unlocked Pedal Africa kit + frame colorways to RiderBody and RoadBikeModel.
+func apply_colorway(colorway_id: String) -> void:
+	var jersey_col: Color = Color(0.85, 0.36, 0.12, 1.0)
+	var accent_col: Color = Color(0.96, 0.69, 0.12, 1.0)
+	var bib_col: Color = Color(0.06, 0.33, 0.38, 1.0)
+	var helmet_col: Color = Color(0.14, 0.16, 0.18, 1.0)
+	var frame_col: Color = Color(0.94, 0.56, 0.08, 1.0)
+
+	match colorway_id:
+		"lagoon_teal":
+			jersey_col = Color(0.0, 0.58, 0.52, 1.0)
+			accent_col = Color(1.0, 0.76, 0.03, 1.0)
+			bib_col = Color(0.086, 0.129, 0.157, 1.0)
+			helmet_col = Color(0.93, 0.95, 0.96, 1.0)
+			frame_col = Color(0.0, 0.62, 0.56, 1.0)
+		"champion_green":
+			jersey_col = Color(0.106, 0.431, 0.290, 1.0)
+			accent_col = Color(1.0, 0.78, 0.08, 1.0)
+			bib_col = Color(0.09, 0.11, 0.13, 1.0)
+			helmet_col = Color(0.95, 0.96, 0.96, 1.0)
+			frame_col = Color(0.11, 0.52, 0.33, 1.0)
+
+	var mat_jersey := StandardMaterial3D.new()
+	mat_jersey.albedo_color = jersey_col
+	mat_jersey.roughness = 0.80
+
+	var mat_accent := StandardMaterial3D.new()
+	mat_accent.albedo_color = accent_col
+	mat_accent.roughness = 0.76
+
+	var mat_bib := StandardMaterial3D.new()
+	mat_bib.albedo_color = bib_col
+	mat_bib.roughness = 0.86
+
+	var mat_helmet := StandardMaterial3D.new()
+	mat_helmet.albedo_color = helmet_col
+	mat_helmet.roughness = 0.34
+	mat_helmet.metallic = 0.12
+
+	var mat_frame := StandardMaterial3D.new()
+	mat_frame.albedo_color = frame_col
+	mat_frame.roughness = 0.28
+	mat_frame.metallic = 0.25
+
+	for path in [
+		"BikeVisuals/RiderBody/TorsoPivot/Lumbar",
+		"BikeVisuals/RiderBody/TorsoPivot/ChestShoulders",
+		"BikeVisuals/RiderBody/TorsoPivot/ShoulderL",
+		"BikeVisuals/RiderBody/TorsoPivot/ShoulderR",
+		"BikeVisuals/RiderBody/TorsoPivot/UpperArmL",
+		"BikeVisuals/RiderBody/TorsoPivot/UpperArmR",
+	]:
+		var m := get_node_or_null(path) as MeshInstance3D
+		if m:
+			m.material_override = mat_jersey
+
+	for path in [
+		"BikeVisuals/RiderBody/TorsoPivot/CollarTrim",
+		"BikeVisuals/RiderBody/TorsoPivot/RacingStripe",
+		"BikeVisuals/RiderBody/TorsoPivot/PocketLeft",
+		"BikeVisuals/RiderBody/TorsoPivot/PocketCenter",
+		"BikeVisuals/RiderBody/TorsoPivot/PocketRight",
+		"BikeVisuals/RiderBody/TorsoPivot/SleeveCuffL",
+		"BikeVisuals/RiderBody/TorsoPivot/SleeveCuffR",
+		"BikeVisuals/RiderBody/TorsoPivot/HeadPivot/HelmetStripe",
+	]:
+		var m := get_node_or_null(path) as MeshInstance3D
+		if m:
+			m.material_override = mat_accent
+
+	for path in [
+		"BikeVisuals/RiderBody/TorsoPivot/Pelvis",
+		"BikeVisuals/RiderBody/LeftLegPivot/HipJoint",
+		"BikeVisuals/RiderBody/LeftLegPivot/ThighUpper",
+		"BikeVisuals/RiderBody/LeftLegPivot/BibBand",
+		"BikeVisuals/RiderBody/RightLegPivot/HipJoint",
+		"BikeVisuals/RiderBody/RightLegPivot/ThighUpper",
+		"BikeVisuals/RiderBody/RightLegPivot/BibBand",
+	]:
+		var m := get_node_or_null(path) as MeshInstance3D
+		if m:
+			m.material_override = mat_bib
+
+	for path in [
+		"BikeVisuals/RiderBody/TorsoPivot/HeadPivot/HelmetDome",
+		"BikeVisuals/RiderBody/TorsoPivot/HeadPivot/HelmetTail",
+	]:
+		var m := get_node_or_null(path) as MeshInstance3D
+		if m:
+			m.material_override = mat_helmet
+
+	var bike_model := get_node_or_null("BikeVisuals/RoadBikeModel")
+	if bike_model:
+		_apply_frame_material_recursive(bike_model, mat_frame)
+
+
+func _apply_frame_material_recursive(node: Node, mat_frame: StandardMaterial3D) -> void:
+	if node is MeshInstance3D:
+		var mi := node as MeshInstance3D
+		if mi.name.begins_with("Frame"):
+			mi.material_override = mat_frame
+		elif mi.mesh:
+			for s_idx in range(mi.mesh.get_surface_count()):
+				var surf_mat: Material = mi.mesh.surface_get_material(s_idx)
+				if surf_mat and surf_mat.resource_name in ["finbike1lambert25SG1", "finbike1lambert24SG1", "finbike1lambert9SG1"]:
+					mi.set_surface_override_material(s_idx, mat_frame)
+	for child in node.get_children():
+		_apply_frame_material_recursive(child, mat_frame)
+
+
 ## Returns current forward ground speed in km/h.
 func get_speed_kmh() -> float:
 	return current_speed * 3.6
@@ -640,10 +789,13 @@ func reset_bike(spawn_transform: Transform3D) -> void:
 	_sprint_rock_phase = 0.0
 	_camera_shake = 0.0
 	_traffic_hit_cooldown = 0.0
+	_wall_bump_cooldown = 0.0
+	_debug_col_timer = 0.0
 	_sprint_burst_timer = 0.0
 	_prev_sprint_held = false
 	_camera_world_yaw = global_rotation.y
 	clear_touch_inputs()
+	_refresh_track_frame()
 	if bike_visuals:
 		bike_visuals.rotation = Vector3.ZERO
 	if rider_body:

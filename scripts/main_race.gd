@@ -5,6 +5,7 @@ extends Node3D
 ## personal-best ConfigFile persistence, and RaceHUD telemetry/results.
 
 enum RacePhase {
+	PRE_RACE,
 	COUNTDOWN,
 	RACING,
 	FINISHED,
@@ -21,6 +22,13 @@ const SAVE_PATH: String = "user://pedal_africa_save.cfg"
 const SAVE_SECTION: String = "lagos_expressway"
 const SAVE_KEY_BEST_TIME: String = "best_time_1800m"
 const MAIN_MENU_SCENE: String = "res://scenes/main_menu.tscn"
+const HAZARD_WARN_DIST: float = 55.0
+const DISTRICT_MILESTONES: Array[Dictionary] = [
+	{"dist": 0.0, "name": "COSTAIN APPROACH", "sub": "START SECTOR • 0 M"},
+	{"dist": 450.0, "name": "THIRD MAINLAND EXPRESSWAY", "sub": "SECTOR 1 • 450 M"},
+	{"dist": 1050.0, "name": "IKOYI LINK", "sub": "SECTOR 2 • 1,050 M"},
+	{"dist": 1500.0, "name": "VICTORIA ISLAND FINISH", "sub": "FINAL SECTOR • 1,500 M"},
+]
 
 @onready var player_bike: PlayerBike = $PlayerBike
 @onready var route_path: Path3D = $RoutePath
@@ -30,6 +38,12 @@ const MAIN_MENU_SCENE: String = "res://scenes/main_menu.tscn"
 @onready var rivals_root: Node3D = $Rivals
 
 var _rivals: Array[RivalBike] = []
+var _hazards: Array[Node3D] = []
+var _hazard_offsets: Array[float] = []
+var _finish_world_pos: Vector3 = Vector3.ZERO
+var _triggered_districts: Dictionary = {}
+var _triggered_hazards: Dictionary = {}
+var _was_drafting: bool = false
 var _spawn_transform: Transform3D
 var _finish_distance: float = 1800.0
 var _race_phase: RacePhase = RacePhase.COUNTDOWN
@@ -58,6 +72,7 @@ func _ready() -> void:
 		player_bike.process_mode = Node.PROCESS_MODE_PAUSABLE
 		if route_path:
 			player_bike.set_route_path(route_path)
+		player_bike.apply_colorway(SaveManager.get_selected_colorway())
 
 	if rivals_root:
 		for child in rivals_root.get_children():
@@ -72,13 +87,19 @@ func _ready() -> void:
 	if finish_trigger:
 		finish_trigger.body_entered.connect(_on_finish_line_body_entered)
 
+	_cache_track_markers()
 	_connect_hud_signals()
+	if race_hud and route_path:
+		race_hud.setup_minimap(route_path)
+	_race_phase = RacePhase.PRE_RACE
+	_set_racers_locked(true)
 	_update_race_state()
-	_start_countdown()
+	if race_hud:
+		race_hud.show_pre_race_hint()
 
 
 func _process(delta: float) -> void:
-	if not get_tree().paused and _race_phase != RacePhase.COUNTDOWN:
+	if not get_tree().paused and (_race_phase == RacePhase.RACING or _race_phase == RacePhase.FINISHED):
 		_elapsed_time += delta
 
 	_update_race_state()
@@ -86,6 +107,11 @@ func _process(delta: float) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:
+		if _race_phase == RacePhase.PRE_RACE and (event.keycode == KEY_ENTER or event.keycode == KEY_KP_ENTER or event.keycode == KEY_SPACE):
+			if race_hud:
+				race_hud.hide_pre_race_hint()
+			_on_pre_race_started()
+			return
 		if event.keycode == KEY_ESCAPE:
 			_toggle_pause()
 		elif event.keycode == KEY_R:
@@ -100,6 +126,7 @@ func _connect_hud_signals() -> void:
 	race_hud.pause_pressed.connect(_toggle_pause)
 	race_hud.retry_requested.connect(_reset_race)
 	race_hud.main_menu_requested.connect(_go_to_main_menu)
+	race_hud.pre_race_started.connect(_on_pre_race_started)
 
 	if not player_bike:
 		return
@@ -143,14 +170,29 @@ func _update_race_state() -> void:
 		am.set_drafting_audio(is_drafting and is_racing and not get_tree().paused)
 	if not get_tree().paused and not is_finished:
 		race_hud.set_drafting(is_drafting, "DRAFTING")
+	if is_racing and not get_tree().paused:
+		if is_drafting and not _was_drafting:
+			race_hud.show_toast("DRAFTING • STAMINA SAVED", RaceHUD.LAGOON_TEAL, 1.8)
+		_was_drafting = is_drafting
+		_check_district_and_hazard_cues(player_dist)
+	else:
+		_was_drafting = false
 
 	# 2. Live Race Standings (1st..5th / 5)
 	var player_rank: int = _compute_player_rank(player_dist)
 	race_hud.update_position(player_rank, TOTAL_RACERS)
 
-	# 3. Telemetry & Route Progress
+	# 3. Telemetry, Minimap, Route Progress & SPRINT READY Cue
+	race_hud.update_minimap(
+		player_bike.global_position,
+		player_bike.rotation.y,
+		_rivals,
+		_hazards,
+		_finish_world_pos
+	)
 	race_hud.update_speed(player_bike.get_speed_kmh())
 	race_hud.update_stamina(player_bike.stamina, player_bike.max_stamina)
+	race_hud.set_sprint_ready(player_bike.stamina_ratio >= 0.20)
 	race_hud.update_timer(_player_finish_time if is_finished else _elapsed_time)
 
 	var progress_pct: float = 100.0
@@ -172,7 +214,7 @@ func _compute_player_rank(player_dist: float) -> int:
 
 
 func _on_finish_line_body_entered(body: Node3D) -> void:
-	if _race_phase == RacePhase.COUNTDOWN:
+	if _race_phase == RacePhase.PRE_RACE or _race_phase == RacePhase.COUNTDOWN:
 		return
 
 	if body is RivalBike:
@@ -198,8 +240,17 @@ func _on_finish_line_body_entered(body: Node3D) -> void:
 			am.set_music_ducked(true, 0.20)
 			am.play_finish(_player_finish_rank <= 3)
 		_record_and_save_best_time(_player_finish_time)
+		var had_champion: bool = SaveManager.is_colorway_unlocked(SaveManager.CHAMPION_COLORWAY)
+		var unlock_status: String = "WIN 1ST FOR CHAMPION GREEN"
+		if _player_finish_rank == 1:
+			SaveManager.unlock_colorway(SaveManager.CHAMPION_COLORWAY)
+			unlock_status = "CHAMPION GREEN UNLOCKED!" if not had_champion else "CHAMPION GREEN OWNED"
+		elif had_champion:
+			unlock_status = "CHAMPION GREEN OWNED"
 
 		if race_hud:
+			if _player_finish_rank == 1 and not had_champion:
+				race_hud.show_toast("CHAMPION GREEN UNLOCKED", RaceHUD.DANFO_YELLOW, 2.5)
 			race_hud.update_position(_player_finish_rank, TOTAL_RACERS)
 			race_hud.update_progress(100.0, 100.0)
 			race_hud.update_timer(_player_finish_time)
@@ -209,12 +260,14 @@ func _on_finish_line_body_entered(body: Node3D) -> void:
 				_player_finish_time,
 				_best_time_sec,
 				_is_new_best,
-				player_bike.get_top_speed_kmh()
+				player_bike.get_top_speed_kmh(),
+				_build_final_standings(),
+				unlock_status
 			)
 
 
 func _toggle_pause() -> void:
-	if _race_phase == RacePhase.FINISHED:
+	if _race_phase == RacePhase.FINISHED or _race_phase == RacePhase.PRE_RACE:
 		return
 
 	var am: Node = _audio()
@@ -245,20 +298,34 @@ func _reset_race() -> void:
 	_max_progress_distance = 0.0
 	_finish_order.clear()
 	_player_finish_rank = 1
+	_triggered_districts.clear()
+	_triggered_hazards.clear()
+	_was_drafting = false
 
 	if player_bike:
 		player_bike.reset_bike(_spawn_transform)
 		player_bike.set_drafting(false)
+		player_bike.apply_colorway(SaveManager.get_selected_colorway())
 	for rival in _rivals:
 		rival.reset_rival()
 	if adjacent_traffic:
 		adjacent_traffic.reset_traffic()
 	if race_hud:
+		race_hud.hide_pre_race_hint()
 		race_hud.hide_results()
 		race_hud.hide_countdown()
 		race_hud.reset_thumbstick()
 		race_hud.set_drafting(false)
 	_update_race_state()
+	_start_countdown()
+
+
+func _on_pre_race_started() -> void:
+	if _race_phase != RacePhase.PRE_RACE:
+		return
+	var am: Node = _audio()
+	if am:
+		am.play_ui_click()
 	_start_countdown()
 
 
@@ -329,29 +396,13 @@ func _set_racers_locked(locked: bool) -> void:
 
 
 func _load_best_time() -> void:
-	var cfg := ConfigFile.new()
-	if cfg.load(SAVE_PATH) == OK:
-		_best_time_sec = float(cfg.get_value(SAVE_SECTION, SAVE_KEY_BEST_TIME, -1.0))
-	else:
-		_best_time_sec = -1.0
+	_best_time_sec = SaveManager.get_best_time_1800m()
 
 
 func _record_and_save_best_time(finish_time: float) -> void:
-	if finish_time <= 0.0:
-		_is_new_best = false
-		return
-
-	if _best_time_sec <= 0.0 or finish_time < _best_time_sec:
-		_best_time_sec = finish_time
-		_is_new_best = true
-		var cfg := ConfigFile.new()
-		cfg.load(SAVE_PATH)
-		cfg.set_value(SAVE_SECTION, SAVE_KEY_BEST_TIME, _best_time_sec)
-		var err: Error = cfg.save(SAVE_PATH)
-		if err != OK:
-			push_warning("MainRace: Failed to save best time to %s (err=%d)" % [SAVE_PATH, err])
-	else:
-		_is_new_best = false
+	var rec: Dictionary = SaveManager.record_best_time_1800m(finish_time)
+	_best_time_sec = float(rec.best_time)
+	_is_new_best = bool(rec.is_new_best)
 
 
 func _go_to_main_menu() -> void:
@@ -383,3 +434,87 @@ func _format_ordinal(n: int) -> String:
 		2: return "2ND"
 		3: return "3RD"
 		_: return "%dTH" % n
+
+
+func _cache_track_markers() -> void:
+	_hazards.clear()
+	_hazard_offsets.clear()
+	var hazards_root: Node = get_node_or_null("Track/RoadHazards")
+	if hazards_root:
+		for child in hazards_root.get_children():
+			if child is Node3D:
+				var h_node := child as Node3D
+				_hazards.append(h_node)
+				if route_path and route_path.curve:
+					var local_pt: Vector3 = route_path.to_local(h_node.global_position)
+					_hazard_offsets.append(route_path.curve.get_closest_offset(local_pt))
+				else:
+					_hazard_offsets.append(0.0)
+
+	var finish_node: Node = get_node_or_null("Track/FinishLine")
+	if finish_node is Node3D:
+		_finish_world_pos = (finish_node as Node3D).global_position
+	elif route_path and route_path.curve and route_path.curve.point_count > 0:
+		_finish_world_pos = route_path.to_global(route_path.curve.sample_baked(_finish_distance))
+
+
+func _check_district_and_hazard_cues(player_dist: float) -> void:
+	if not race_hud:
+		return
+	for i in range(DISTRICT_MILESTONES.size()):
+		if _triggered_districts.has(i):
+			continue
+		var m: Dictionary = DISTRICT_MILESTONES[i]
+		if player_dist >= float(m.dist):
+			_triggered_districts[i] = true
+			race_hud.show_district_callout(str(m.name), str(m.sub))
+			break
+
+	for j in range(_hazard_offsets.size()):
+		if _triggered_hazards.has(j):
+			continue
+		var dist_to_hazard: float = _hazard_offsets[j] - player_dist
+		if dist_to_hazard > 8.0 and dist_to_hazard <= HAZARD_WARN_DIST:
+			_triggered_hazards[j] = true
+			race_hud.show_toast("HAZARD AHEAD", RaceHUD.DANFO_YELLOW, 1.8)
+			break
+
+
+func _build_final_standings() -> Array:
+	var rows: Array = []
+	var rank_idx: int = 1
+	for finisher in _finish_order:
+		if finisher == player_bike:
+			rows.append({
+				"rank": rank_idx,
+				"name": "YOU",
+				"time_text": _format_time(_player_finish_time),
+				"is_player": true,
+			})
+		elif finisher is RivalBike:
+			var r := finisher as RivalBike
+			rows.append({
+				"rank": rank_idx,
+				"name": r.racer_name,
+				"time_text": _format_time(r.finish_time),
+				"is_player": false,
+			})
+		rank_idx += 1
+
+	var remaining: Array[RivalBike] = []
+	for rival in _rivals:
+		if not _finish_order.has(rival):
+			remaining.append(rival)
+	remaining.sort_custom(func(a: RivalBike, b: RivalBike) -> bool:
+		return a.current_distance > b.current_distance
+	)
+	for r in remaining:
+		var gap_m: int = maxi(1, roundi(_finish_distance - r.current_distance))
+		rows.append({
+			"rank": rank_idx,
+			"name": r.racer_name,
+			"time_text": "+%d M" % gap_m,
+			"is_player": false,
+		})
+		rank_idx += 1
+	return rows

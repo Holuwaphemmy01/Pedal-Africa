@@ -1,0 +1,245 @@
+[gd_scene format=3 uid="uid://c8lightroadbike1"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_frame"]
+albedo_color = Color(0.96, 0.72, 0.02, 1)
+metallic = 0.25
+roughness = 0.28
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_carbon"]
+albedo_color = Color(0.08, 0.09, 0.11, 1)
+metallic = 0.15
+roughness = 0.45
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_tire"]
+albedo_color = Color(0.05, 0.055, 0.06, 1)
+roughness = 0.85
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_metal"]
+albedo_color = Color(0.72, 0.75, 0.78, 1)
+metallic = 0.65
+roughness = 0.30
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_bottle"]
+albedo_color = Color(0.92, 0.94, 0.95, 1)
+roughness = 0.35
+
+[sub_resource type="TorusMesh" id="TorusMesh_tire"]
+material = SubResource("StandardMaterial3D_tire")
+inner_radius = 0.305
+outer_radius = 0.345
+rings = 18
+ring_segments = 8
+
+[sub_resource type="TorusMesh" id="TorusMesh_rim"]
+material = SubResource("StandardMaterial3D_carbon")
+inner_radius = 0.265
+outer_radius = 0.310
+rings = 18
+ring_segments = 6
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_hub"]
+material = SubResource("StandardMaterial3D_metal")
+top_radius = 0.032
+bottom_radius = 0.032
+height = 0.11
+radial_segments = 8
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_spoke"]
+material = SubResource("StandardMaterial3D_metal")
+top_radius = 0.005
+bottom_radius = 0.005
+height = 0.56
+radial_segments = 4
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_tube_main"]
+material = SubResource("StandardMaterial3D_frame")
+top_radius = 0.022
+bottom_radius = 0.022
+height = 0.56
+radial_segments = 8
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_tube_down"]
+material = SubResource("StandardMaterial3D_frame")
+top_radius = 0.026
+bottom_radius = 0.026
+height = 0.66
+radial_segments = 8
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_tube_seat"]
+material = SubResource("StandardMaterial3D_frame")
+top_radius = 0.021
+bottom_radius = 0.021
+height = 0.54
+radial_segments = 8
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_stay"]
+material = SubResource("StandardMaterial3D_frame")
+top_radius = 0.013
+bottom_radius = 0.013
+height = 0.48
+radial_segments = 6
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_fork"]
+material = SubResource("StandardMaterial3D_carbon")
+top_radius = 0.017
+bottom_radius = 0.014
+height = 0.46
+radial_segments = 6
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_headtube"]
+material = SubResource("StandardMaterial3D_frame")
+top_radius = 0.024
+bottom_radius = 0.024
+height = 0.17
+radial_segments = 8
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_bar"]
+material = SubResource("StandardMaterial3D_carbon")
+top_radius = 0.016
+bottom_radius = 0.016
+height = 0.40
+radial_segments = 8
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_drop"]
+material = SubResource("StandardMaterial3D_carbon")
+top_radius = 0.014
+bottom_radius = 0.014
+height = 0.16
+radial_segments = 6
+
+[sub_resource type="BoxMesh" id="BoxMesh_saddle"]
+material = SubResource("StandardMaterial3D_carbon")
+size = Vector3(0.13, 0.04, 0.27)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_chainring"]
+material = SubResource("StandardMaterial3D_metal")
+top_radius = 0.095
+bottom_radius = 0.095
+height = 0.014
+radial_segments = 12
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_bottle"]
+material = SubResource("StandardMaterial3D_bottle")
+top_radius = 0.036
+bottom_radius = 0.038
+height = 0.20
+radial_segments = 8
+
+[node name="RoadBikeMesh" type="Node3D"]
+
+[node name="FrameTopTube" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, -0.09, -0.996, 0, 0.996, -0.09, 0, 0.77, -0.08)
+mesh = SubResource("CylinderMesh_tube_main")
+
+[node name="FrameDownTube" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.68, -0.733, 0, 0.733, 0.68, 0, 0.56, -0.17)
+mesh = SubResource("CylinderMesh_tube_down")
+
+[node name="FrameSeatTube" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.96, -0.28, 0, 0.28, 0.96, 0, 0.60, 0.13)
+mesh = SubResource("CylinderMesh_tube_seat")
+
+[node name="FrameHeadTube" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.95, -0.31, 0, 0.31, 0.95, 0, 0.77, -0.38)
+mesh = SubResource("CylinderMesh_headtube")
+
+[node name="FrameSeatStayL" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.74, 0.67, 0, -0.67, 0.74, -0.045, 0.56, 0.34)
+mesh = SubResource("CylinderMesh_stay")
+
+[node name="FrameSeatStayR" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.74, 0.67, 0, -0.67, 0.74, 0.045, 0.56, 0.34)
+mesh = SubResource("CylinderMesh_stay")
+
+[node name="FrameChainStayL" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.05, 0.999, 0, -0.999, 0.05, -0.048, 0.34, 0.27)
+mesh = SubResource("CylinderMesh_stay")
+
+[node name="FrameChainStayR" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.05, 0.999, 0, -0.999, 0.05, 0.048, 0.34, 0.27)
+mesh = SubResource("CylinderMesh_stay")
+
+[node name="ForkL" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.94, -0.34, 0, 0.34, 0.94, -0.048, 0.54, -0.45)
+mesh = SubResource("CylinderMesh_fork")
+
+[node name="ForkR" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.94, -0.34, 0, 0.34, 0.94, 0.048, 0.54, -0.45)
+mesh = SubResource("CylinderMesh_fork")
+
+[node name="HandlebarTop" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 0, 0.89, -0.47)
+mesh = SubResource("CylinderMesh_bar")
+
+[node name="HandlebarDropL" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.88, -0.47, 0, 0.47, 0.88, -0.20, 0.82, -0.49)
+mesh = SubResource("CylinderMesh_drop")
+
+[node name="HandlebarDropR" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.88, -0.47, 0, 0.47, 0.88, 0.20, 0.82, -0.49)
+mesh = SubResource("CylinderMesh_drop")
+
+[node name="Saddle" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.91, 0.20)
+mesh = SubResource("BoxMesh_saddle")
+
+[node name="Chainring" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 0.055, 0.34, 0.03)
+mesh = SubResource("CylinderMesh_chainring")
+
+[node name="WaterBottle" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.68, -0.733, 0, 0.733, 0.68, 0, 0.57, -0.10)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_bottle")
+
+[node name="FrontWheel" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.34, -0.53)
+
+[node name="Tire" type="MeshInstance3D" parent="FrontWheel"]
+transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("TorusMesh_tire")
+
+[node name="Rim" type="MeshInstance3D" parent="FrontWheel"]
+transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 0, 0, 0)
+cast_shadow = 0
+mesh = SubResource("TorusMesh_rim")
+
+[node name="Hub" type="MeshInstance3D" parent="FrontWheel"]
+transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 0, 0, 0)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_hub")
+
+[node name="SpokeA" type="MeshInstance3D" parent="FrontWheel"]
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_spoke")
+
+[node name="SpokeB" type="MeshInstance3D" parent="FrontWheel"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_spoke")
+
+[node name="RearWheel" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.34, 0.50)
+
+[node name="Tire" type="MeshInstance3D" parent="RearWheel"]
+transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("TorusMesh_tire")
+
+[node name="Rim" type="MeshInstance3D" parent="RearWheel"]
+transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 0, 0, 0)
+cast_shadow = 0
+mesh = SubResource("TorusMesh_rim")
+
+[node name="Hub" type="MeshInstance3D" parent="RearWheel"]
+transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 0, 0, 0)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_hub")
+
+[node name="SpokeA" type="MeshInstance3D" parent="RearWheel"]
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_spoke")
+
+[node name="SpokeB" type="MeshInstance3D" parent="RearWheel"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_spoke")

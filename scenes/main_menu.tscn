@@ -3,158 +3,214 @@
 [ext_resource type="Script" path="res://scripts/main_menu.gd" id="1_menu_script"]
 [ext_resource type="Texture2D" path="res://assets/logo_wordmark.png" id="2_logo_wordmark"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_event_card"]
-content_margin_left = 32.0
-content_margin_top = 30.0
-content_margin_right = 32.0
-content_margin_bottom = 30.0
-bg_color = Color(0.0862745, 0.129412, 0.156863, 0.8)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
+[sub_resource type="Gradient" id="Gradient_lagos_sky"]
+offsets = PackedFloat32Array(0, 0.45, 0.78, 1)
+colors = PackedColorArray(0.08, 0.14, 0.20, 1, 0.19, 0.24, 0.28, 1, 0.62, 0.42, 0.22, 1, 0.12, 0.10, 0.09, 1)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_backdrop"]
+gradient = SubResource("Gradient_lagos_sky")
+width = 64
+height = 256
+fill_from = Vector2(0.5, 0)
+fill_to = Vector2(0.5, 1)
+
+[sub_resource type="LabelSettings" id="LabelSettings_section_title"]
+font_size = 34
+font_color = Color(1, 0.756863, 0.027451, 1)
+outline_size = 5
+outline_color = Color(0.03, 0.04, 0.06, 0.96)
+shadow_size = 3
+shadow_color = Color(0, 0, 0, 0.65)
+shadow_offset = Vector2(2, 2)
+
+[sub_resource type="LabelSettings" id="LabelSettings_subhead"]
+font_size = 18
+font_color = Color(0, 0.658824, 0.588235, 1)
+outline_size = 3
+outline_color = Color(0.03, 0.04, 0.06, 0.95)
+
+[sub_resource type="LabelSettings" id="LabelSettings_body"]
+font_size = 20
+font_color = Color(0.972549, 0.980392, 0.988235, 0.95)
+outline_size = 3
+outline_color = Color(0.03, 0.04, 0.06, 0.95)
+
+[sub_resource type="LabelSettings" id="LabelSettings_muted"]
+font_size = 16
+font_color = Color(0.68, 0.75, 0.80, 0.92)
+outline_size = 3
+outline_color = Color(0.03, 0.04, 0.06, 0.95)
+
+[sub_resource type="LabelSettings" id="LabelSettings_pb_value"]
+font_size = 32
+font_color = Color(1, 0.756863, 0.027451, 1)
+outline_size = 4
+outline_color = Color(0.03, 0.04, 0.06, 0.96)
+
+[sub_resource type="LabelSettings" id="LabelSettings_gantry"]
+font_size = 20
+font_color = Color(0.972549, 0.980392, 0.988235, 1)
+outline_size = 3
+outline_color = Color(0.03, 0.04, 0.06, 0.95)
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_focus"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_tab_active"]
+content_margin_left = 26.0
+content_margin_top = 12.0
+content_margin_right = 26.0
+content_margin_bottom = 12.0
+bg_color = Color(0.972549, 0.980392, 0.988235, 1)
+border_width_bottom = 3
+border_color = Color(1, 0.756863, 0.027451, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_tab_inactive"]
+content_margin_left = 26.0
+content_margin_top = 12.0
+content_margin_right = 26.0
+content_margin_bottom = 12.0
+bg_color = Color(0.0431373, 0.054902, 0.0705882, 0.82)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.972549, 0.980392, 0.988235, 0.16)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel_dark"]
+content_margin_left = 30.0
+content_margin_top = 26.0
+content_margin_right = 30.0
+content_margin_bottom = 26.0
+bg_color = Color(0.0431373, 0.054902, 0.0705882, 0.84)
+border_width_left = 3
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
 border_color = Color(0, 0.658824, 0.588235, 0.9)
-corner_radius_top_left = 18
-corner_radius_top_right = 18
-corner_radius_bottom_right = 18
-corner_radius_bottom_left = 18
-anti_aliasing = true
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_cta_card"]
+content_margin_left = 28.0
+content_margin_top = 26.0
+content_margin_right = 28.0
+content_margin_bottom = 26.0
+bg_color = Color(0.0431373, 0.054902, 0.0705882, 0.86)
+border_width_left = 1
+border_width_top = 3
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(1, 0.756863, 0.027451, 0.95)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_gantry_header"]
-content_margin_left = 18.0
-content_margin_top = 12.0
-content_margin_right = 18.0
-content_margin_bottom = 12.0
+content_margin_left = 16.0
+content_margin_top = 10.0
+content_margin_right = 16.0
+content_margin_bottom = 10.0
 bg_color = Color(0.105882, 0.431373, 0.290196, 1)
 border_width_left = 2
 border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
 border_color = Color(0.972549, 0.980392, 0.988235, 0.95)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_tip_box"]
-content_margin_left = 18.0
-content_margin_top = 14.0
-content_margin_right = 18.0
-content_margin_bottom = 14.0
-bg_color = Color(0.054902, 0.0862745, 0.105882, 0.85)
-border_width_left = 4
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_sub_box"]
+content_margin_left = 16.0
+content_margin_top = 12.0
+content_margin_right = 16.0
+content_margin_bottom = 12.0
+bg_color = Color(0.0862745, 0.129412, 0.156863, 0.75)
+border_width_left = 3
 border_width_top = 1
 border_width_right = 1
 border_width_bottom = 1
-border_color = Color(0, 0.658824, 0.588235, 1)
-corner_radius_top_left = 8
-corner_radius_top_right = 8
-corner_radius_bottom_right = 8
-corner_radius_bottom_left = 8
+border_color = Color(1, 0.756863, 0.027451, 0.85)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_play_normal"]
 content_margin_left = 24.0
-content_margin_top = 16.0
+content_margin_top = 18.0
 content_margin_right = 24.0
-content_margin_bottom = 16.0
+content_margin_bottom = 18.0
 bg_color = Color(1, 0.756863, 0.027451, 1)
 border_width_left = 2
 border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
-border_color = Color(1, 0.88, 0.45, 0.95)
-corner_radius_top_left = 14
-corner_radius_top_right = 14
-corner_radius_bottom_right = 14
-corner_radius_bottom_left = 14
-anti_aliasing = true
+border_color = Color(0.972549, 0.980392, 0.988235, 0.9)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_play_hover"]
 content_margin_left = 24.0
-content_margin_top = 16.0
+content_margin_top = 18.0
 content_margin_right = 24.0
-content_margin_bottom = 16.0
-bg_color = Color(1, 0.82, 0.18, 1)
+content_margin_bottom = 18.0
+bg_color = Color(1, 0.84, 0.22, 1)
 border_width_left = 2
 border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
 border_color = Color(0.972549, 0.980392, 0.988235, 1)
-corner_radius_top_left = 14
-corner_radius_top_right = 14
-corner_radius_bottom_right = 14
-corner_radius_bottom_left = 14
-anti_aliasing = true
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_play_pressed"]
 content_margin_left = 24.0
-content_margin_top = 16.0
+content_margin_top = 18.0
 content_margin_right = 24.0
-content_margin_bottom = 16.0
-bg_color = Color(0.86, 0.62, 0.02, 1)
+content_margin_bottom = 18.0
+bg_color = Color(0.84, 0.62, 0.02, 1)
 border_width_left = 2
 border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
-border_color = Color(0.7, 0.49, 0.01, 1)
-corner_radius_top_left = 14
-corner_radius_top_right = 14
-corner_radius_bottom_right = 14
-corner_radius_bottom_left = 14
-anti_aliasing = true
+border_color = Color(0.972549, 0.980392, 0.988235, 1)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
 
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_focus"]
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_sound_normal"]
-content_margin_left = 16.0
-content_margin_top = 10.0
-content_margin_right = 16.0
-content_margin_bottom = 10.0
-bg_color = Color(0.0862745, 0.129412, 0.156863, 0.8)
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_swatch_idle"]
+content_margin_left = 14.0
+content_margin_top = 14.0
+content_margin_right = 14.0
+content_margin_bottom = 14.0
+bg_color = Color(0.0862745, 0.129412, 0.156863, 0.85)
 border_width_left = 2
 border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
-border_color = Color(0, 0.658824, 0.588235, 1)
-corner_radius_top_left = 12
-corner_radius_top_right = 12
-corner_radius_bottom_right = 12
-corner_radius_bottom_left = 12
-anti_aliasing = true
+border_color = Color(0.28, 0.36, 0.42, 0.8)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_sound_hover"]
-content_margin_left = 16.0
-content_margin_top = 10.0
-content_margin_right = 16.0
-content_margin_bottom = 10.0
-bg_color = Color(0.12549, 0.188235, 0.227451, 0.9)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.2, 0.901961, 0.8, 1)
-corner_radius_top_left = 12
-corner_radius_top_right = 12
-corner_radius_bottom_right = 12
-corner_radius_bottom_left = 12
-anti_aliasing = true
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_sound_pressed"]
-content_margin_left = 16.0
-content_margin_top = 10.0
-content_margin_right = 16.0
-content_margin_bottom = 10.0
-bg_color = Color(0.0509804, 0.0784314, 0.0980392, 0.95)
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_toggle_normal"]
+content_margin_left = 20.0
+content_margin_top = 14.0
+content_margin_right = 20.0
+content_margin_bottom = 14.0
+bg_color = Color(0.0862745, 0.129412, 0.156863, 0.88)
 border_width_left = 2
 border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
 border_color = Color(0, 0.658824, 0.588235, 1)
-corner_radius_top_left = 12
-corner_radius_top_right = 12
-corner_radius_bottom_right = 12
-corner_radius_bottom_left = 12
-anti_aliasing = true
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
 
 [node name="MainMenu" type="Control"]
 layout_mode = 3
@@ -165,20 +221,32 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_menu_script")
 
-[node name="Backdrop" type="ColorRect" parent="."]
+[node name="Backdrop" type="TextureRect" parent="."]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.0627451, 0.0941176, 0.117647, 1)
+texture = SubResource("GradientTexture2D_backdrop")
+expand_mode = 1
+
+[node name="HorizonHaze" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -340.0
+grow_horizontal = 2
+grow_vertical = 0
+color = Color(0.0431373, 0.054902, 0.0705882, 0.62)
 
 [node name="TopAccentStripe" type="ColorRect" parent="."]
 layout_mode = 1
 anchors_preset = 10
 anchor_right = 1.0
-offset_bottom = 8.0
+offset_bottom = 5.0
 grow_horizontal = 2
 color = Color(1, 0.756863, 0.027451, 1)
 
@@ -188,7 +256,7 @@ anchors_preset = 12
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_top = -10.0
+offset_top = -5.0
 grow_horizontal = 2
 grow_vertical = 0
 color = Color(0, 0.658824, 0.588235, 1)
@@ -205,154 +273,457 @@ theme_override_constants/margin_top = 36
 theme_override_constants/margin_right = 36
 theme_override_constants/margin_bottom = 36
 
-[node name="MenuContent" type="Control" parent="SafeMargin"]
+[node name="MenuRootVBox" type="VBoxContainer" parent="SafeMargin"]
 layout_mode = 2
-mouse_filter = 2
+theme_override_constants/separation = 26
 
-[node name="MainLayout" type="HBoxContainer" parent="SafeMargin/MenuContent"]
+[node name="TopHeaderRow" type="HBoxContainer" parent="SafeMargin/MenuRootVBox"]
+layout_mode = 2
+theme_override_constants/separation = 28
+
+[node name="LogoWordmark" type="TextureRect" parent="SafeMargin/MenuRootVBox/TopHeaderRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(310, 88)
+layout_mode = 2
+texture = ExtResource("2_logo_wordmark")
+expand_mode = 3
+stretch_mode = 5
+
+[node name="TabBar" type="HBoxContainer" parent="SafeMargin/MenuRootVBox/TopHeaderRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_constants/separation = 4
+
+[node name="TabRaceButton" type="Button" parent="SafeMargin/MenuRootVBox/TopHeaderRow/TabBar"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(160, 56)
+layout_mode = 2
+focus_mode = 0
+theme_override_colors/font_color = Color(0.0431373, 0.054902, 0.0705882, 1)
+theme_override_font_sizes/font_size = 20
+theme_override_styles/normal = SubResource("StyleBoxFlat_tab_active")
+theme_override_styles/hover = SubResource("StyleBoxFlat_tab_active")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_tab_active")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_focus")
+text = "RACE"
+
+[node name="TabGarageButton" type="Button" parent="SafeMargin/MenuRootVBox/TopHeaderRow/TabBar"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(160, 56)
+layout_mode = 2
+focus_mode = 0
+theme_override_colors/font_color = Color(0.972549, 0.980392, 0.988235, 1)
+theme_override_font_sizes/font_size = 20
+theme_override_styles/normal = SubResource("StyleBoxFlat_tab_inactive")
+theme_override_styles/hover = SubResource("StyleBoxFlat_tab_inactive")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_tab_inactive")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_focus")
+text = "GARAGE"
+
+[node name="TabControlsButton" type="Button" parent="SafeMargin/MenuRootVBox/TopHeaderRow/TabBar"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(160, 56)
+layout_mode = 2
+focus_mode = 0
+theme_override_colors/font_color = Color(0.972549, 0.980392, 0.988235, 1)
+theme_override_font_sizes/font_size = 20
+theme_override_styles/normal = SubResource("StyleBoxFlat_tab_inactive")
+theme_override_styles/hover = SubResource("StyleBoxFlat_tab_inactive")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_tab_inactive")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_focus")
+text = "CONTROLS"
+
+[node name="TabSettingsButton" type="Button" parent="SafeMargin/MenuRootVBox/TopHeaderRow/TabBar"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(160, 56)
+layout_mode = 2
+focus_mode = 0
+theme_override_colors/font_color = Color(0.972549, 0.980392, 0.988235, 1)
+theme_override_font_sizes/font_size = 20
+theme_override_styles/normal = SubResource("StyleBoxFlat_tab_inactive")
+theme_override_styles/hover = SubResource("StyleBoxFlat_tab_inactive")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_tab_inactive")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_focus")
+text = "SETTINGS"
+
+[node name="BodySplit" type="HBoxContainer" parent="SafeMargin/MenuRootVBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 28
+
+[node name="TabContentHost" type="PanelContainer" parent="SafeMargin/MenuRootVBox/BodySplit"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 1.45
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel_dark")
+
+[node name="TabPages" type="MarginContainer" parent="SafeMargin/MenuRootVBox/BodySplit/TabContentHost"]
+layout_mode = 2
+
+[node name="RaceTabPanel" type="VBoxContainer" parent="SafeMargin/MenuRootVBox/BodySplit/TabContentHost/TabPages"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="GantryHeader" type="PanelContainer" parent="SafeMargin/MenuRootVBox/BodySplit/TabContentHost/TabPages/RaceTabPanel"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_gantry_header")
+
+[node name="GantryTitle" type="Label" parent="SafeMargin/MenuRootVBox/BodySplit/TabContentHost/TabPages/RaceTabPanel/GantryHeader"]
+layout_mode = 2
+text = "↑  THIRD MAINLAND  |  IKOYI LINK  |  VICTORIA ISLAND  ↗"
+label_settings = SubResource("LabelSettings_gantry")
+horizontal_alignment = 1
+
+[node name="EventHeadline" type="Label" parent="SafeMargin/MenuRootVBox/BodySplit/TabContentHost/TabPages/RaceTabPanel"]
+layout_mode = 2
+text = "LAGOS EXPRESSWAY • 1.8 KM • 5 RIDERS"
+label_settings = SubResource("LabelSettings_section_title")
+
+[node name="EventMeta" type="Label" parent="SafeMargin/MenuRootVBox/BodySplit/TabContentHost/TabPages/RaceTabPanel"]
+layout_mode = 2
+text = "LIVE DANFO & BRT TRAFFIC  •  ROADWORK HAZARDS  •  SLIPSTREAM DRAFTING"
+label_settings = SubResource("LabelSettings_subhead")
+
+[node name="PersonalBestBox" type="PanelContainer" parent="SafeMargin/MenuRootVBox/BodySplit/TabContentHost/TabPages/RaceTabPanel"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_sub_box")
+
+[node name="PBHBox" type="HBoxContainer" parent="SafeMargin/MenuRootVBox/BodySplit/TabContentHost/TabPages/RaceTabPanel/PersonalBestBox"]
+layout_mode = 2
+
+[node name="PBTitle" type="Label" parent="SafeMargin/MenuRootVBox/BodySplit/TabContentHost/TabPages/RaceTabPanel/PersonalBestBox/PBHBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "SAVED PERSONAL BEST (1.8 KM)"
+label_settings = SubResource("LabelSettings_body")
+vertical_alignment = 1
+
+[node name="PersonalBestValue" type="Label" parent="SafeMargin/MenuRootVBox/BodySplit/TabContentHost/TabPages/RaceTabPanel/PersonalBestBox/PBHBox"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "--:--.--"
+label_settings = SubResource("LabelSettings_pb_value")
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="RaceTipBox" type="PanelContainer" parent="SafeMargin/MenuRootVBox/BodySplit/TabContentHost/TabPages/RaceTabPanel"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_sub_box")
+
+[node name="RaceTipLabel" type="Label" parent="SafeMargin/MenuRootVBox/BodySplit/TabContentHost/TabPages/RaceTabPanel/RaceTipBox"]
+layout_mode = 2
+text = "RACE TIP: Tuck behind rival cyclists to activate DRAFTING and cut stamina drain in half, then launch Sprint above 20% for the Victoria Island finish."
+label_settings = SubResource("LabelSettings_body")
+autowrap_mode = 3
+
+[node name="GarageTabPanel" type="VBoxContainer" parent="SafeMargin/MenuRootVBox/BodySplit/TabContentHost/TabPages"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="GarageTitle" type="Label" parent="SafeMargin/MenuRootVBox/BodySplit/TabContentHost/TabPages/GarageTabPanel"]
+layout_mode = 2
+text = "RIDER & BIKE GARAGE"
+label_settings = SubResource("LabelSettings_section_title")
+
+[node name="GarageSub" type="Label" parent="SafeMargin/MenuRootVBox/BodySplit/TabContentHost/TabPages/GarageTabPanel"]
+layout_mode = 2
+text = "SELECT YOUR JERSEY & ROAD FRAME COLORWAY (SAVED AUTOMATICALLY)"
+label_settings = SubResource("LabelSettings_subhead")
+
+[node name="ColorwayRow" type="HBoxContainer" parent="SafeMargin/MenuRootVBox/BodySplit/TabContentHost/TabPages/GarageTabPanel"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="SwatchSunsetButton" type="Button" parent="SafeMargin/MenuRootVBox/BodySplit/TabContentHost/TabPages/GarageTabPanel/ColorwayRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 148)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+theme_override_styles/normal = SubResource("StyleBoxFlat_swatch_idle")
+theme_override_styles/hover = SubResource("StyleBoxFlat_swatch_idle")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_swatch_idle")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_focus")
+
+[node name="VBox" type="VBoxContainer" parent="SafeMargin/MenuRootVBox/BodySplit/TabContentHost/TabPages/GarageTabPanel/ColorwayRow/SwatchSunsetButton"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/separation = 48
+mouse_filter = 2
+theme_override_constants/separation = 10
 alignment = 1
 
-[node name="LogoColumn" type="VBoxContainer" parent="SafeMargin/MenuContent/MainLayout"]
+[node name="Bar" type="ColorRect" parent="SafeMargin/MenuRootVBox/BodySplit/TabContentHost/TabPages/GarageTabPanel/ColorwayRow/SwatchSunsetButton/VBox"]
+custom_minimum_size = Vector2(140, 22)
 layout_mode = 2
-size_flags_horizontal = 3
-size_flags_stretch_ratio = 1.15
-theme_override_constants/separation = 16
-alignment = 1
+size_flags_horizontal = 4
+mouse_filter = 2
+color = Color(0.85, 0.36, 0.12, 1)
 
-[node name="LogoWordmark" type="TextureRect" parent="SafeMargin/MenuContent/MainLayout/LogoColumn"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 420)
-layout_mode = 2
-size_flags_horizontal = 3
-texture = ExtResource("2_logo_wordmark")
-expand_mode = 3
-stretch_mode = 5
-
-[node name="TaglineLabel" type="Label" parent="SafeMargin/MenuContent/MainLayout/LogoColumn"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0, 0.658824, 0.588235, 1)
-theme_override_font_sizes/font_size = 24
-text = "LAGOS STREET CYCLING  •  ANDROID PROTOTYPE"
-horizontal_alignment = 1
-
-[node name="EventColumn" type="VBoxContainer" parent="SafeMargin/MenuContent/MainLayout"]
-layout_mode = 2
-size_flags_horizontal = 3
-size_flags_stretch_ratio = 0.85
-alignment = 1
-
-[node name="EventCard" type="PanelContainer" parent="SafeMargin/MenuContent/MainLayout/EventColumn"]
-layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_event_card")
-
-[node name="CardVBox" type="VBoxContainer" parent="SafeMargin/MenuContent/MainLayout/EventColumn/EventCard"]
-layout_mode = 2
-theme_override_constants/separation = 22
-
-[node name="GantryHeader" type="PanelContainer" parent="SafeMargin/MenuContent/MainLayout/EventColumn/EventCard/CardVBox"]
-layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_gantry_header")
-
-[node name="GantryTitle" type="Label" parent="SafeMargin/MenuContent/MainLayout/EventColumn/EventCard/CardVBox/GantryHeader"]
+[node name="SunsetNameLabel" type="Label" parent="SafeMargin/MenuRootVBox/BodySplit/TabContentHost/TabPages/GarageTabPanel/ColorwayRow/SwatchSunsetButton/VBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.972549, 0.980392, 0.988235, 1)
-theme_override_font_sizes/font_size = 22
-text = "↑  THIRD MAINLAND  |  VICTORIA ISLAND  ↗"
+theme_override_font_sizes/font_size = 18
+text = "LAGOS SUNSET"
 horizontal_alignment = 1
 
-[node name="EventStats" type="Label" parent="SafeMargin/MenuContent/MainLayout/EventColumn/EventCard/CardVBox"]
+[node name="SunsetBadgeLabel" type="Label" parent="SafeMargin/MenuRootVBox/BodySplit/TabContentHost/TabPages/GarageTabPanel/ColorwayRow/SwatchSunsetButton/VBox"]
+unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.756863, 0.027451, 1)
-theme_override_font_sizes/font_size = 28
-text = "LAGOS EXPRESSWAY • 1.8 KM • 5 RIDERS"
+theme_override_font_sizes/font_size = 13
+text = "SELECTED"
 horizontal_alignment = 1
 
-[node name="EventDesc" type="Label" parent="SafeMargin/MenuContent/MainLayout/EventColumn/EventCard/CardVBox"]
+[node name="SwatchTealButton" type="Button" parent="SafeMargin/MenuRootVBox/BodySplit/TabContentHost/TabPages/GarageTabPanel/ColorwayRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 148)
 layout_mode = 2
-theme_override_colors/font_color = Color(0.972549, 0.980392, 0.988235, 0.88)
-theme_override_font_sizes/font_size = 20
-text = "Weave past Danfo minibuses and BRT lanes while battling 4 rival road cyclists to the finish gantry."
-horizontal_alignment = 1
-autowrap_mode = 3
+size_flags_horizontal = 3
+focus_mode = 0
+theme_override_styles/normal = SubResource("StyleBoxFlat_swatch_idle")
+theme_override_styles/hover = SubResource("StyleBoxFlat_swatch_idle")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_swatch_idle")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_focus")
 
-[node name="TipPanel" type="PanelContainer" parent="SafeMargin/MenuContent/MainLayout/EventColumn/EventCard/CardVBox"]
+[node name="VBox" type="VBoxContainer" parent="SafeMargin/MenuRootVBox/BodySplit/TabContentHost/TabPages/GarageTabPanel/ColorwayRow/SwatchTealButton"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="Bar" type="ColorRect" parent="SafeMargin/MenuRootVBox/BodySplit/TabContentHost/TabPages/GarageTabPanel/ColorwayRow/SwatchTealButton/VBox"]
+custom_minimum_size = Vector2(140, 22)
 layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_tip_box")
+size_flags_horizontal = 4
+mouse_filter = 2
+color = Color(0, 0.658824, 0.588235, 1)
 
-[node name="TipLabel" type="Label" parent="SafeMargin/MenuContent/MainLayout/EventColumn/EventCard/CardVBox/TipPanel"]
+[node name="TealNameLabel" type="Label" parent="SafeMargin/MenuRootVBox/BodySplit/TabContentHost/TabPages/GarageTabPanel/ColorwayRow/SwatchTealButton/VBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.972549, 0.980392, 0.988235, 1)
-theme_override_font_sizes/font_size = 20
-text = "TIP: Draft behind rivals to save stamina, then Sprint for the finish."
-autowrap_mode = 3
-
-[node name="ControlsHint" type="Label" parent="SafeMargin/MenuContent/MainLayout/EventColumn/EventCard/CardVBox"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.75, 0.82, 0.86, 0.8)
-theme_override_font_sizes/font_size = 16
-text = "TOUCH: Left Thumbstick + Right Pedal / Sprint / Brake   |   KEYS: A/D, W, S, Shift/Space"
+theme_override_font_sizes/font_size = 18
+text = "LAGOON TEAL"
 horizontal_alignment = 1
+
+[node name="TealBadgeLabel" type="Label" parent="SafeMargin/MenuRootVBox/BodySplit/TabContentHost/TabPages/GarageTabPanel/ColorwayRow/SwatchTealButton/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0, 0.658824, 0.588235, 1)
+theme_override_font_sizes/font_size = 13
+text = "OWNED"
+horizontal_alignment = 1
+
+[node name="SwatchChampionButton" type="Button" parent="SafeMargin/MenuRootVBox/BodySplit/TabContentHost/TabPages/GarageTabPanel/ColorwayRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 148)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+theme_override_styles/normal = SubResource("StyleBoxFlat_swatch_idle")
+theme_override_styles/hover = SubResource("StyleBoxFlat_swatch_idle")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_swatch_idle")
+theme_override_styles/disabled = SubResource("StyleBoxFlat_swatch_idle")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_focus")
+
+[node name="VBox" type="VBoxContainer" parent="SafeMargin/MenuRootVBox/BodySplit/TabContentHost/TabPages/GarageTabPanel/ColorwayRow/SwatchChampionButton"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="Bar" type="ColorRect" parent="SafeMargin/MenuRootVBox/BodySplit/TabContentHost/TabPages/GarageTabPanel/ColorwayRow/SwatchChampionButton/VBox"]
+custom_minimum_size = Vector2(140, 22)
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+color = Color(0.105882, 0.431373, 0.290196, 1)
+
+[node name="ChampionNameLabel" type="Label" parent="SafeMargin/MenuRootVBox/BodySplit/TabContentHost/TabPages/GarageTabPanel/ColorwayRow/SwatchChampionButton/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.75, 0.82, 0.86, 0.9)
+theme_override_font_sizes/font_size = 18
+text = "CHAMPION GREEN"
+horizontal_alignment = 1
+
+[node name="ChampionLockLabel" type="Label" parent="SafeMargin/MenuRootVBox/BodySplit/TabContentHost/TabPages/GarageTabPanel/ColorwayRow/SwatchChampionButton/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.756863, 0.027451, 0.95)
+theme_override_font_sizes/font_size = 13
+text = "WIN 1ST TO UNLOCK"
+horizontal_alignment = 1
+
+[node name="ControlsTabPanel" type="VBoxContainer" parent="SafeMargin/MenuRootVBox/BodySplit/TabContentHost/TabPages"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 18
+
+[node name="ControlsTitle" type="Label" parent="SafeMargin/MenuRootVBox/BodySplit/TabContentHost/TabPages/ControlsTabPanel"]
+layout_mode = 2
+text = "TOUCH & KEYBOARD CONTROLS"
+label_settings = SubResource("LabelSettings_section_title")
+
+[node name="ControlsSub" type="Label" parent="SafeMargin/MenuRootVBox/BodySplit/TabContentHost/TabPages/ControlsTabPanel"]
+layout_mode = 2
+text = "MULTI-TOUCH ANDROID LAYOUT WITH FULL LAPTOP KEYBOARD SUPPORT"
+label_settings = SubResource("LabelSettings_subhead")
+
+[node name="LegendBox1" type="PanelContainer" parent="SafeMargin/MenuRootVBox/BodySplit/TabContentHost/TabPages/ControlsTabPanel"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_sub_box")
+
+[node name="Legend1" type="Label" parent="SafeMargin/MenuRootVBox/BodySplit/TabContentHost/TabPages/ControlsTabPanel/LegendBox1"]
+layout_mode = 2
+text = "STEERING: Left Thumbstick (or A / D / Arrow Keys) — Lean smoothly into bends & weave past Danfos"
+label_settings = SubResource("LabelSettings_body")
 autowrap_mode = 3
 
-[node name="PlayRaceButton" type="Button" parent="SafeMargin/MenuContent/MainLayout/EventColumn/EventCard/CardVBox"]
+[node name="LegendBox2" type="PanelContainer" parent="SafeMargin/MenuRootVBox/BodySplit/TabContentHost/TabPages/ControlsTabPanel"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_sub_box")
+
+[node name="Legend2" type="Label" parent="SafeMargin/MenuRootVBox/BodySplit/TabContentHost/TabPages/ControlsTabPanel/LegendBox2"]
+layout_mode = 2
+text = "PEDAL / BRAKE: Right-side PEDAL (W / Up) accelerates; release to coast & recover stamina. BRAKE (S / Down) slows for corners."
+label_settings = SubResource("LabelSettings_body")
+autowrap_mode = 3
+
+[node name="LegendBox3" type="PanelContainer" parent="SafeMargin/MenuRootVBox/BodySplit/TabContentHost/TabPages/ControlsTabPanel"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_sub_box")
+
+[node name="Legend3" type="Label" parent="SafeMargin/MenuRootVBox/BodySplit/TabContentHost/TabPages/ControlsTabPanel/LegendBox3"]
+layout_mode = 2
+text = "DRAFTING & SPRINT: Tuck behind rivals to save 50% stamina. Trigger SPRINT (Shift / Space) whenever stamina is >= 20%."
+label_settings = SubResource("LabelSettings_body")
+autowrap_mode = 3
+
+[node name="SettingsTabPanel" type="VBoxContainer" parent="SafeMargin/MenuRootVBox/BodySplit/TabContentHost/TabPages"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 88)
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="SettingsTitle" type="Label" parent="SafeMargin/MenuRootVBox/BodySplit/TabContentHost/TabPages/SettingsTabPanel"]
+layout_mode = 2
+text = "AUDIO & PREFERENCES"
+label_settings = SubResource("LabelSettings_section_title")
+
+[node name="SettingsSub" type="Label" parent="SafeMargin/MenuRootVBox/BodySplit/TabContentHost/TabPages/SettingsTabPanel"]
+layout_mode = 2
+text = "CHANGES ARE SAVED IMMEDIATELY TO LOCAL PROFILE"
+label_settings = SubResource("LabelSettings_subhead")
+
+[node name="SfxRow" type="HBoxContainer" parent="SafeMargin/MenuRootVBox/BodySplit/TabContentHost/TabPages/SettingsTabPanel"]
+layout_mode = 2
+theme_override_constants/separation = 18
+
+[node name="SfxDesc" type="Label" parent="SafeMargin/MenuRootVBox/BodySplit/TabContentHost/TabPages/SettingsTabPanel/SfxRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "RACE SFX (COUNTDOWN, DRAFTING WIND, DANFO HORNS)"
+label_settings = SubResource("LabelSettings_body")
+vertical_alignment = 1
+
+[node name="SoundButton" type="Button" parent="SafeMargin/MenuRootVBox/BodySplit/TabContentHost/TabPages/SettingsTabPanel/SfxRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(200, 60)
+layout_mode = 2
+focus_mode = 0
+theme_override_colors/font_color = Color(0.972549, 0.980392, 0.988235, 1)
+theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = SubResource("StyleBoxFlat_toggle_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_toggle_normal")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_toggle_normal")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_focus")
+text = "SFX ON"
+
+[node name="MusicRow" type="HBoxContainer" parent="SafeMargin/MenuRootVBox/BodySplit/TabContentHost/TabPages/SettingsTabPanel"]
+layout_mode = 2
+theme_override_constants/separation = 18
+
+[node name="MusicDesc" type="Label" parent="SafeMargin/MenuRootVBox/BodySplit/TabContentHost/TabPages/SettingsTabPanel/MusicRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "AFROBEATS RACE SOUNDTRACK (DEDICATED MUSIC BUS)"
+label_settings = SubResource("LabelSettings_body")
+vertical_alignment = 1
+
+[node name="MusicButton" type="Button" parent="SafeMargin/MenuRootVBox/BodySplit/TabContentHost/TabPages/SettingsTabPanel/MusicRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(200, 60)
+layout_mode = 2
+focus_mode = 0
+theme_override_colors/font_color = Color(0.972549, 0.980392, 0.988235, 1)
+theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = SubResource("StyleBoxFlat_toggle_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_toggle_normal")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_toggle_normal")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_focus")
+text = "MUSIC ON"
+
+[node name="RightCtaColumn" type="VBoxContainer" parent="SafeMargin/MenuRootVBox/BodySplit"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 0.65
+alignment = 2
+
+[node name="CtaCard" type="PanelContainer" parent="SafeMargin/MenuRootVBox/BodySplit/RightCtaColumn"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_cta_card")
+
+[node name="CtaVBox" type="VBoxContainer" parent="SafeMargin/MenuRootVBox/BodySplit/RightCtaColumn/CtaCard"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="CtaTag" type="Label" parent="SafeMargin/MenuRootVBox/BodySplit/RightCtaColumn/CtaCard/CtaVBox"]
+layout_mode = 2
+text = "READY ON THE GRID"
+label_settings = SubResource("LabelSettings_subhead")
+
+[node name="CtaKitSummary" type="Label" parent="SafeMargin/MenuRootVBox/BodySplit/RightCtaColumn/CtaCard/CtaVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "KIT: LAGOS SUNSET"
+label_settings = SubResource("LabelSettings_body")
+
+[node name="CtaSub" type="Label" parent="SafeMargin/MenuRootVBox/BodySplit/RightCtaColumn/CtaCard/CtaVBox"]
+layout_mode = 2
+text = "LAGOS EXPRESSWAY • 1.8 KM • 5 RIDERS"
+label_settings = SubResource("LabelSettings_muted")
+
+[node name="PlayRaceButton" type="Button" parent="SafeMargin/MenuRootVBox/BodySplit/RightCtaColumn/CtaCard/CtaVBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 84)
 layout_mode = 2
 focus_mode = 2
-theme_override_colors/font_color = Color(0.0862745, 0.129412, 0.156863, 1)
-theme_override_colors/font_pressed_color = Color(0.05, 0.08, 0.1, 1)
-theme_override_colors/font_hover_color = Color(0.0862745, 0.129412, 0.156863, 1)
-theme_override_colors/font_focus_color = Color(0.0862745, 0.129412, 0.156863, 1)
-theme_override_font_sizes/font_size = 32
+theme_override_colors/font_color = Color(0.0431373, 0.054902, 0.0705882, 1)
+theme_override_colors/font_pressed_color = Color(0.0431373, 0.054902, 0.0705882, 1)
+theme_override_colors/font_hover_color = Color(0.0431373, 0.054902, 0.0705882, 1)
+theme_override_colors/font_focus_color = Color(0.0431373, 0.054902, 0.0705882, 1)
+theme_override_font_sizes/font_size = 30
 theme_override_styles/normal = SubResource("StyleBoxFlat_play_normal")
 theme_override_styles/hover = SubResource("StyleBoxFlat_play_hover")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_play_pressed")
 theme_override_styles/focus = SubResource("StyleBoxEmpty_focus")
-text = "PLAY RACE"
-
-[node name="TopRightToggles" type="HBoxContainer" parent="SafeMargin/MenuContent"]
-layout_mode = 1
-anchors_preset = 1
-anchor_left = 1.0
-anchor_right = 1.0
-offset_left = -330.0
-offset_bottom = 56.0
-grow_horizontal = 0
-theme_override_constants/separation = 12
-
-[node name="MusicButton" type="Button" parent="SafeMargin/MenuContent/TopRightToggles"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(160, 56)
-layout_mode = 2
-focus_mode = 0
-theme_override_colors/font_color = Color(0.972549, 0.980392, 0.988235, 1)
-theme_override_colors/font_pressed_color = Color(1, 0.756863, 0.027451, 1)
-theme_override_colors/font_hover_color = Color(1, 0.756863, 0.027451, 1)
-theme_override_font_sizes/font_size = 18
-theme_override_styles/normal = SubResource("StyleBoxFlat_sound_normal")
-theme_override_styles/hover = SubResource("StyleBoxFlat_sound_hover")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_sound_pressed")
-theme_override_styles/focus = SubResource("StyleBoxEmpty_focus")
-text = "MUSIC ON"
-
-[node name="SoundButton" type="Button" parent="SafeMargin/MenuContent/TopRightToggles"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(156, 56)
-layout_mode = 2
-focus_mode = 0
-theme_override_colors/font_color = Color(0.972549, 0.980392, 0.988235, 1)
-theme_override_colors/font_pressed_color = Color(0, 0.658824, 0.588235, 1)
-theme_override_colors/font_hover_color = Color(0.2, 0.901961, 0.8, 1)
-theme_override_font_sizes/font_size = 18
-theme_override_styles/normal = SubResource("StyleBoxFlat_sound_normal")
-theme_override_styles/hover = SubResource("StyleBoxFlat_sound_hover")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_sound_pressed")
-theme_override_styles/focus = SubResource("StyleBoxEmpty_focus")
-text = "SOUND ON"
+text = "START RACE"

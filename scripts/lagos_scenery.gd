@@ -212,22 +212,27 @@ func rebuild_scenery() -> void:
 			sh_idx += 1
 		d += 24.0
 
-	# 10. Occasional roadside billboards across all 1,800 m
-	d = 68.0
+	# 10. Occasional horizontal landscape roadside billboards strictly off the road (|lat| = 12.2 m)
+	d = 85.0
 	var bb_idx: int = 0
-	while d < total_len - 45.0:
+	while d < total_len - 65.0:
 		var s := _sample(curve, baked_len, d)
 		var side: float = 1.0 if (bb_idx % 2 == 0) else -1.0
-		var bb_pos: Vector3 = s.pos + s.left * (21.5 * side)
-		var bb_basis: Basis = s.basis.rotated(Vector3.UP, deg_to_rad(18.0 * side))
-		x_bb_posts.append(Transform3D(bb_basis, bb_pos + Vector3(0, 3.2, 0)))
-		var board_xf := Transform3D(bb_basis, bb_pos + Vector3(0, 6.4, 0))
-		if bb_idx % 2 == 0:
-			x_bb_boards_teal.append(board_xf)
-		else:
-			x_bb_boards_yellow.append(board_xf)
+		var bb_pos: Vector3 = s.pos + s.left * (12.2 * side)
+		# Verify billboard stays strictly >= 11.0 m from every point on RoutePath (protects inner bends)
+		var closest_pt: Vector3 = curve.get_closest_point(bb_pos)
+		var planar_dist: float = Vector2(bb_pos.x - closest_pt.x, bb_pos.z - closest_pt.z).length()
+		if planar_dist >= 11.0:
+			# Slight Y-yaw toward approaching riders (Z-roll strictly 0, upright Y post)
+			var bb_basis: Basis = s.basis.rotated(Vector3.UP, deg_to_rad(-12.0 * side))
+			x_bb_posts.append(Transform3D(Basis.IDENTITY, bb_pos + Vector3(0, 2.7, 0)))
+			var board_xf := Transform3D(bb_basis, bb_pos + Vector3(0, 5.6, 0))
+			if bb_idx % 2 == 0:
+				x_bb_boards_teal.append(board_xf)
+			else:
+				x_bb_boards_yellow.append(board_xf)
 		bb_idx += 1
-		d += 175.0
+		d += 185.0
 
 	# Create MultiMeshInstance3D nodes
 	_add_mm("DashedCenterlines", _box(Vector3(0.22, 0.014, 3.6), mat_lane_white), x_dashes)
@@ -259,9 +264,9 @@ func rebuild_scenery() -> void:
 	_add_mm("UmbrellasCoral", _cyl(0.15, 1.45, 0.48, 8, mat_coral), x_umb_coral)
 	_add_mm("UmbrellasBlue", _cyl(0.15, 1.45, 0.48, 8, mat_blue), x_umb_blue)
 
-	_add_mm("BillboardPosts", _cyl(0.22, 0.26, 6.4, 6, mat_silver), x_bb_posts)
-	_add_mm("BillboardsTeal", _box(Vector3(0.32, 3.1, 7.2), mat_teal), x_bb_boards_teal)
-	_add_mm("BillboardsYellow", _box(Vector3(0.32, 3.1, 7.2), mat_danfo_yellow), x_bb_boards_yellow)
+	_add_mm("BillboardPosts", _cyl(0.20, 0.24, 5.4, 6, mat_silver), x_bb_posts)
+	_add_mm("BillboardsTeal", _box(Vector3(7.4, 3.0, 0.32), mat_teal), x_bb_boards_teal)
+	_add_mm("BillboardsYellow", _box(Vector3(7.4, 3.0, 0.32), mat_danfo_yellow), x_bb_boards_yellow)
 
 
 func _sample(curve: Curve3D, baked_len: float, dist: float) -> TrackSample:
@@ -354,6 +359,15 @@ func _add_mm(node_name: String, mesh: Mesh, transforms: Array[Transform3D]) -> v
 	mmi.name = node_name
 	mmi.multimesh = mm
 	mmi.extra_cull_margin = 24.0
+	if node_name in [
+		"LaneDashes", "EdgeLines", "CurbsWhite", "CurbsBlack",
+		"SidewalkSlabs", "BuildingWindows", "BuildingLedges",
+		"LampHeads", "PalmFronds", "ShopRoofs",
+		"UmbrellaPoles", "UmbrellasYellow", "UmbrellasTeal",
+		"UmbrellasCoral", "UmbrellasBlue", "BillboardBoardsTeal",
+		"BillboardBoardsYellow"
+	]:
+		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(mmi)
 
 
@@ -435,7 +449,4 @@ func _make_noise_mat(c1: Color, c2: Color, rough: float, freq: float, triplanar_
 	var m := StandardMaterial3D.new()
 	m.albedo_texture = nt
 	m.roughness = rough
-	m.uv1_triplanar = true
-	m.uv1_world_triplanar = true
-	m.uv1_scale = Vector3(triplanar_scale, triplanar_scale, triplanar_scale)
 	return m

@@ -21,6 +21,7 @@
 [ext_resource type="PackedScene" path="res://models/brt/brt_bus.glb" id="7_brt_glb"]
 [ext_resource type="PackedScene" path="res://models/bus_stop/bus_stop.glb" id="8_bus_stop_glb"]
 [ext_resource type="PackedScene" uid="uid://f7rivalbike001" path="res://scenes/rival_bike.tscn" id="9_rival_bike"]
+[ext_resource type="Script" path="res://scripts/road_hazard.gd" id="10_hazard_script"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_asphalt"]
 albedo_color = Color(0.74, 0.74, 0.76, 1)
@@ -38,7 +39,7 @@ uv1_offset = Vector3(0.5, 0, 0.5)
 uv1_triplanar = true
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_laterite"]
-albedo_color = Color(0.72, 0.34, 0.21, 1)
+albedo_color = Color(0.56, 0.36, 0.26, 1)
 albedo_texture = ExtResource("20_laterite_col")
 roughness = 0.94
 roughness_texture = ExtResource("22_laterite_rough")
@@ -262,265 +263,11 @@ material = SubResource("StandardMaterial3D_white")
 size = Vector3(0.07, 1.85, 0.21)
 
 [sub_resource type="Curve3D" id="Curve3D_route"]
-bake_interval = 1.0
+bake_interval = 2.5
 _data = {
 "points": PackedVector3Array(0, 0, 0, 0, 0, 0, 0.0000, 0, 0.0000, 0, 0, 0, 0, 0, 0, 0.0000, 0, -200.0000, 0, 0, 0, 0, 0, 0, 4.6930, 0, -229.6307, 0, 0, 0, 0, 0, 0, 13.9635, 0, -258.1623, 0, 0, 0, 0, 0, 0, 27.5833, 0, -284.8925, 0, 0, 0, 0, 0, 0, 45.2168, 0, -309.1631, 0, 0, 0, 0, 0, 0, 66.4300, 0, -330.3763, 0, 0, 0, 0, 0, 0, 115.9275, 0, -379.8737, 0, 0, 0, 0, 0, 0, 123.4275, 0, -392.8641, 0, 0, 0, 0, 0, 0, 127.3098, 0, -407.3530, 0, 0, 0, 0, 0, 0, 127.3098, 0, -422.3530, 0, 0, 0, 0, 0, 0, 123.4275, 0, -436.8419, 0, 0, 0, 0, 0, 0, 115.9275, 0, -449.8323, 0, 0, 0, 0, 0, 0, 105.3209, 0, -460.4389, 0, 0, 0, 0, 0, 0, 41.6813, 0, -524.0785, 0, 0, 0, 0, 0, 0, -71.4558, 0, -637.2156, 0, 0, 0, 0, 0, 0, -85.7952, 0, -657.6944, 0, 0, 0, 0, 0, 0, -96.3607, 0, -680.3521, 0, 0, 0, 0, 0, 0, -102.8311, 0, -704.5002, 0, 0, 0, 0, 0, 0, -105.0100, 0, -729.4051, 0, 0, 0, 0, 0, 0, -102.8311, 0, -754.3099, 0, 0, 0, 0, 0, 0, -96.3607, 0, -778.4581, 0, 0, 0, 0, 0, 0, -57.5378, 0, -923.3470, 0, 0, 0, 0, 0, 0, -54.9273, 0, -943.1759, 0, 0, 0, 0, 0, 0, -54.9273, 0, -963.1759, 0, 0, 0, 0, 0, 0, -57.5378, 0, -983.0048, 0, 0, 0, 0, 0, 0, -62.7142, 0, -1002.3233, 0, 0, 0, 0, 0, 0, -78.2433, 0, -1060.2788, 0, 0, 0, 0, 0, 0, -114.4780, 0, -1195.5084, 0, 0, 0, 0, 0, 0, -117.0885, 0, -1215.3373, 0, 0, 0, 0, 0, 0, -117.0885, 0, -1235.3373, 0, 0, 0, 0, 0, 0, -114.4780, 0, -1255.1662, 0, 0, 0, 0, 0, 0, -109.3016, 0, -1274.4847, 0, 0, 0, 0, 0, 0, -101.6480, 0, -1292.9623, 0, 0, 0, 0, 0, 0, -91.6480, 0, -1310.2828, 0, 0, 0, 0, 0, 0, -31.6480, 0, -1414.2059, 0, 0, 0, 0, 0, 0, -25.9077, 0, -1428.0641, 0, 0, 0, 0, 0, 0, -22.0254, 0, -1442.5530, 0, 0, 0, 0, 0, 0, -20.0675, 0, -1457.4246, 0, 0, 0, 0, 0, 0, -20.0675, 0, -1472.4246, 0, 0, 0, 0, 0, 0, -20.0675, 0, -1632.4246),
 "tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
 }
-[sub_resource type="BoxShape3D" id="BoxShape3D_L_00"]
-size = Vector3(0.9, 1.6, 201.1863)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_R_00"]
-size = Vector3(0.9, 1.6, 200.0137)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_L_01"]
-size = Vector3(0.9, 1.6, 31.7727)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_R_01"]
-size = Vector3(0.9, 1.6, 29.4273)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_L_02"]
-size = Vector3(0.9, 1.6, 31.7727)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_R_02"]
-size = Vector3(0.9, 1.6, 29.4273)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_L_03"]
-size = Vector3(0.9, 1.6, 31.7727)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_R_03"]
-size = Vector3(0.9, 1.6, 29.4273)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_L_04"]
-size = Vector3(0.9, 1.6, 31.7727)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_R_04"]
-size = Vector3(0.9, 1.6, 29.4273)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_L_05"]
-size = Vector3(0.9, 1.6, 31.1863)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_R_05"]
-size = Vector3(0.9, 1.6, 30.0137)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_L_06"]
-size = Vector3(0.9, 1.6, 69.6192)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_R_06"]
-size = Vector3(0.9, 1.6, 71.5808)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_L_07"]
-size = Vector3(0.9, 1.6, 13.6384)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_R_07"]
-size = Vector3(0.9, 1.6, 17.5616)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_L_08"]
-size = Vector3(0.9, 1.6, 13.6384)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_R_08"]
-size = Vector3(0.9, 1.6, 17.5616)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_L_09"]
-size = Vector3(0.9, 1.6, 13.6384)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_R_09"]
-size = Vector3(0.9, 1.6, 17.5616)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_L_10"]
-size = Vector3(0.9, 1.6, 13.6384)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_R_10"]
-size = Vector3(0.9, 1.6, 17.5616)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_L_11"]
-size = Vector3(0.9, 1.6, 13.6384)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_R_11"]
-size = Vector3(0.9, 1.6, 17.5616)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_L_12"]
-size = Vector3(0.9, 1.6, 14.6192)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_R_12"]
-size = Vector3(0.9, 1.6, 16.5808)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_L_13"]
-size = Vector3(0.9, 1.6, 90.6000)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_R_13"]
-size = Vector3(0.9, 1.6, 90.6000)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_L_14"]
-size = Vector3(0.9, 1.6, 161.2518)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_R_14"]
-size = Vector3(0.9, 1.6, 159.9482)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_L_15"]
-size = Vector3(0.9, 1.6, 26.9036)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_R_15"]
-size = Vector3(0.9, 1.6, 24.2964)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_L_16"]
-size = Vector3(0.9, 1.6, 26.9036)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_R_16"]
-size = Vector3(0.9, 1.6, 24.2964)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_L_17"]
-size = Vector3(0.9, 1.6, 26.9036)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_R_17"]
-size = Vector3(0.9, 1.6, 24.2964)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_L_18"]
-size = Vector3(0.9, 1.6, 26.9036)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_R_18"]
-size = Vector3(0.9, 1.6, 24.2964)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_L_19"]
-size = Vector3(0.9, 1.6, 26.9036)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_R_19"]
-size = Vector3(0.9, 1.6, 24.2964)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_L_20"]
-size = Vector3(0.9, 1.6, 26.2518)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_R_20"]
-size = Vector3(0.9, 1.6, 24.9482)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_L_21"]
-size = Vector3(0.9, 1.6, 150.1117)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_R_21"]
-size = Vector3(0.9, 1.6, 151.0883)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_L_22"]
-size = Vector3(0.9, 1.6, 19.6234)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_R_22"]
-size = Vector3(0.9, 1.6, 21.5766)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_L_23"]
-size = Vector3(0.9, 1.6, 19.6234)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_R_23"]
-size = Vector3(0.9, 1.6, 21.5766)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_L_24"]
-size = Vector3(0.9, 1.6, 19.6234)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_R_24"]
-size = Vector3(0.9, 1.6, 21.5766)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_L_25"]
-size = Vector3(0.9, 1.6, 20.1117)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_R_25"]
-size = Vector3(0.9, 1.6, 21.0883)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_L_26"]
-size = Vector3(0.9, 1.6, 60.6000)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_R_26"]
-size = Vector3(0.9, 1.6, 60.6000)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_L_27"]
-size = Vector3(0.9, 1.6, 141.0883)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_R_27"]
-size = Vector3(0.9, 1.6, 140.1117)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_L_28"]
-size = Vector3(0.9, 1.6, 21.5766)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_R_28"]
-size = Vector3(0.9, 1.6, 19.6234)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_L_29"]
-size = Vector3(0.9, 1.6, 21.5766)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_R_29"]
-size = Vector3(0.9, 1.6, 19.6234)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_L_30"]
-size = Vector3(0.9, 1.6, 21.5766)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_R_30"]
-size = Vector3(0.9, 1.6, 19.6234)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_L_31"]
-size = Vector3(0.9, 1.6, 21.5766)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_R_31"]
-size = Vector3(0.9, 1.6, 19.6234)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_L_32"]
-size = Vector3(0.9, 1.6, 21.5766)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_R_32"]
-size = Vector3(0.9, 1.6, 19.6234)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_L_33"]
-size = Vector3(0.9, 1.6, 21.0883)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_R_33"]
-size = Vector3(0.9, 1.6, 20.1117)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_L_34"]
-size = Vector3(0.9, 1.6, 120.1117)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_R_34"]
-size = Vector3(0.9, 1.6, 121.0883)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_L_35"]
-size = Vector3(0.9, 1.6, 14.6234)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_R_35"]
-size = Vector3(0.9, 1.6, 16.5766)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_L_36"]
-size = Vector3(0.9, 1.6, 14.6234)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_R_36"]
-size = Vector3(0.9, 1.6, 16.5766)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_L_37"]
-size = Vector3(0.9, 1.6, 14.6234)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_R_37"]
-size = Vector3(0.9, 1.6, 16.5766)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_L_38"]
-size = Vector3(0.9, 1.6, 15.1117)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_R_38"]
-size = Vector3(0.9, 1.6, 16.0883)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_L_39"]
-size = Vector3(0.9, 1.6, 160.6000)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_R_39"]
-size = Vector3(0.9, 1.6, 160.6000)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_L_40"]
-size = Vector3(0.9, 1.6, 40.6000)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_R_40"]
-size = Vector3(0.9, 1.6, 40.6000)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_start_back"]
-size = Vector3(15.8, 1.6, 0.9)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_start_side"]
-size = Vector3(0.9, 1.6, 9.0)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_runoff_end"]
-size = Vector3(0.9, 1.6, 15.9)
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_sedan_yellow"]
 albedo_color = Color(0.88, 0.65, 0.06, 1)
 roughness = 0.45
@@ -573,6 +320,9 @@ size = Vector3(2.15, 2.00, 4.50)
 [sub_resource type="BoxShape3D" id="BoxShape3D_brt"]
 size = Vector3(2.80, 2.95, 10.50)
 
+[sub_resource type="BoxShape3D" id="BoxShape3D_hazard"]
+size = Vector3(2.1, 2.0, 4.7)
+
 [sub_resource type="BoxShape3D" id="BoxShape3D_sedan"]
 size = Vector3(1.84, 1.45, 4.12)
 
@@ -585,8 +335,9 @@ transform = Transform3D(0.743145, 0.293328, -0.601411, 0, 0.898794, 0.438371, 0.
 light_color = Color(1, 0.86, 0.64, 1)
 light_energy = 1.25
 shadow_enabled = true
-shadow_opacity = 0.75
-directional_shadow_max_distance = 120.0
+shadow_opacity = 0.72
+directional_shadow_mode = 1
+directional_shadow_max_distance = 68.0
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("Environment_lagos")
@@ -601,1270 +352,1096 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.5, 0)
 shape = SubResource("BoxShape3D_ground")
 
 [node name="GroundMesh" type="MeshInstance3D" parent="Track/GroundPlane"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2, 0)
+cast_shadow = 0
 mesh = SubResource("BoxMesh_ground")
 
 [node name="RoadSurface" type="Node3D" parent="Track"]
 [node name="RoadSeg_Start" type="CSGBox3D" parent="Track/RoadSurface"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.004, 5.0)
-size = Vector3(14.0, 0.008, 10.0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 5.0)
+cast_shadow = 0
+size = Vector3(14.4, 0.2, 12.0)
 material = SubResource("StandardMaterial3D_asphalt")
 
 [node name="LeftService_Start" type="CSGBox3D" parent="Track/RoadSurface"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.8, 0.004, 5.0)
-size = Vector3(7.6, 0.008, 12.0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.8, -0.12, 5.0)
+cast_shadow = 0
+size = Vector3(7.6, 0.2, 14.0)
 material = SubResource("StandardMaterial3D_asphalt")
 
 [node name="RightService_Start" type="CSGBox3D" parent="Track/RoadSurface"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.5, 0.004, 5.0)
-size = Vector3(8.2, 0.008, 12.0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.5, -0.12, 5.0)
+cast_shadow = 0
+size = Vector3(8.2, 0.2, 14.0)
 material = SubResource("StandardMaterial3D_asphalt")
 
 [node name="RoadSeg_00" type="CSGBox3D" parent="Track/RoadSurface"]
-transform = Transform3D(1.000000, 0.000000, 0.000000, 0.000000, 1.000000, 0.000000, -0.000000, 0.000000, 1.000000, 0.0000, 0.0040, -100.0000)
-size = Vector3(14.0, 0.008, 200.0000)
+transform = Transform3D(1.000000, 0.000000, 0.000000, 0.000000, 1.000000, 0.000000, 0.000000, 0.000000, 1.000000, 0.0000, -0.1000, -100.0000)
+cast_shadow = 0
+size = Vector3(14.4, 0.2, 201.2000)
 material = SubResource("StandardMaterial3D_asphalt")
 
 [node name="LeftService_00" type="CSGBox3D" parent="Track/RoadSurface"]
-transform = Transform3D(1.000000, 0.000000, 0.000000, 0.000000, 1.000000, 0.000000, -0.000000, 0.000000, 1.000000, -15.8000, 0.0040, -100.0000)
-size = Vector3(7.6, 0.008, 206.0000)
+transform = Transform3D(1.000000, 0.000000, 0.000000, 0.000000, 1.000000, 0.000000, 0.000000, 0.000000, 1.000000, -15.8000, -0.1200, -100.0000)
+cast_shadow = 0
+size = Vector3(7.6, 0.2, 206.0000)
 material = SubResource("StandardMaterial3D_asphalt")
 
 [node name="RightService_00" type="CSGBox3D" parent="Track/RoadSurface"]
-transform = Transform3D(1.000000, 0.000000, 0.000000, 0.000000, 1.000000, 0.000000, -0.000000, 0.000000, 1.000000, 15.5000, 0.0040, -100.0000)
-size = Vector3(8.2, 0.008, 206.0000)
+transform = Transform3D(1.000000, 0.000000, 0.000000, 0.000000, 1.000000, 0.000000, 0.000000, 0.000000, 1.000000, 15.5000, -0.1200, -100.0000)
+cast_shadow = 0
+size = Vector3(8.2, 0.2, 206.0000)
 material = SubResource("StandardMaterial3D_asphalt")
 
 [node name="RoadSeg_01" type="CSGBox3D" parent="Track/RoadSurface"]
-transform = Transform3D(0.987688, 0.000000, 0.156434, 0.000000, 1.000000, 0.000000, -0.156434, 0.000000, 0.987688, 2.3465, 0.0040, -214.8153)
-size = Vector3(14.0, 0.008, 30.0000)
+transform = Transform3D(0.987689, 0.000000, -0.156433, 0.000000, 1.000000, 0.000000, 0.156433, 0.000000, 0.987689, 2.3465, -0.1000, -214.8154)
+cast_shadow = 0
+size = Vector3(14.4, 0.2, 31.2000)
 material = SubResource("StandardMaterial3D_asphalt")
 
 [node name="LeftService_01" type="CSGBox3D" parent="Track/RoadSurface"]
-transform = Transform3D(0.987688, 0.000000, 0.156434, 0.000000, 1.000000, 0.000000, -0.156434, 0.000000, 0.987688, -13.2590, 0.0040, -217.2870)
-size = Vector3(7.6, 0.008, 36.0000)
+transform = Transform3D(0.987689, 0.000000, -0.156433, 0.000000, 1.000000, 0.000000, 0.156433, 0.000000, 0.987689, -13.2590, -0.1200, -217.2870)
+cast_shadow = 0
+size = Vector3(7.6, 0.2, 36.0000)
 material = SubResource("StandardMaterial3D_asphalt")
 
 [node name="RightService_01" type="CSGBox3D" parent="Track/RoadSurface"]
-transform = Transform3D(0.987688, 0.000000, 0.156434, 0.000000, 1.000000, 0.000000, -0.156434, 0.000000, 0.987688, 17.6557, 0.0040, -212.3906)
-size = Vector3(8.2, 0.008, 36.0000)
+transform = Transform3D(0.987689, 0.000000, -0.156433, 0.000000, 1.000000, 0.000000, 0.156433, 0.000000, 0.987689, 17.6557, -0.1200, -212.3906)
+cast_shadow = 0
+size = Vector3(8.2, 0.2, 36.0000)
 material = SubResource("StandardMaterial3D_asphalt")
 
 [node name="RoadSeg_02" type="CSGBox3D" parent="Track/RoadSurface"]
-transform = Transform3D(0.951057, 0.000000, 0.309017, 0.000000, 1.000000, 0.000000, -0.309017, 0.000000, 0.951057, 9.3283, 0.0040, -243.8965)
-size = Vector3(14.0, 0.008, 30.0000)
+transform = Transform3D(0.951056, 0.000000, -0.309018, 0.000000, 1.000000, 0.000000, 0.309018, 0.000000, 0.951056, 9.3282, -0.1000, -243.8965)
+cast_shadow = 0
+size = Vector3(14.4, 0.2, 31.1999)
 material = SubResource("StandardMaterial3D_asphalt")
 
 [node name="LeftService_02" type="CSGBox3D" parent="Track/RoadSurface"]
-transform = Transform3D(0.951057, 0.000000, 0.309017, 0.000000, 1.000000, 0.000000, -0.309017, 0.000000, 0.951057, -5.6984, 0.0040, -248.7790)
-size = Vector3(7.6, 0.008, 36.0000)
+transform = Transform3D(0.951056, 0.000000, -0.309018, 0.000000, 1.000000, 0.000000, 0.309018, 0.000000, 0.951056, -5.6984, -0.1200, -248.7790)
+cast_shadow = 0
+size = Vector3(7.6, 0.2, 35.9999)
 material = SubResource("StandardMaterial3D_asphalt")
 
 [node name="RightService_02" type="CSGBox3D" parent="Track/RoadSurface"]
-transform = Transform3D(0.951057, 0.000000, 0.309017, 0.000000, 1.000000, 0.000000, -0.309017, 0.000000, 0.951057, 24.0697, 0.0040, -239.1067)
-size = Vector3(8.2, 0.008, 36.0000)
+transform = Transform3D(0.951056, 0.000000, -0.309018, 0.000000, 1.000000, 0.000000, 0.309018, 0.000000, 0.951056, 24.0696, -0.1200, -239.1067)
+cast_shadow = 0
+size = Vector3(8.2, 0.2, 35.9999)
 material = SubResource("StandardMaterial3D_asphalt")
 
 [node name="RoadSeg_03" type="CSGBox3D" parent="Track/RoadSurface"]
-transform = Transform3D(0.891007, 0.000000, 0.453990, 0.000000, 1.000000, 0.000000, -0.453990, 0.000000, 0.891007, 20.7734, 0.0040, -271.5274)
-size = Vector3(14.0, 0.008, 30.0000)
+transform = Transform3D(0.891005, 0.000000, -0.453993, 0.000000, 1.000000, 0.000000, 0.453993, 0.000000, 0.891005, 20.7734, -0.1000, -271.5274)
+cast_shadow = 0
+size = Vector3(14.4, 0.2, 31.2000)
 material = SubResource("StandardMaterial3D_asphalt")
 
 [node name="LeftService_03" type="CSGBox3D" parent="Track/RoadSurface"]
-transform = Transform3D(0.891007, 0.000000, 0.453990, 0.000000, 1.000000, 0.000000, -0.453990, 0.000000, 0.891007, 6.6955, 0.0040, -278.7005)
-size = Vector3(7.6, 0.008, 36.0000)
+transform = Transform3D(0.891005, 0.000000, -0.453993, 0.000000, 1.000000, 0.000000, 0.453993, 0.000000, 0.891005, 6.6955, -0.1200, -278.7005)
+cast_shadow = 0
+size = Vector3(7.6, 0.2, 36.0000)
 material = SubResource("StandardMaterial3D_asphalt")
 
 [node name="RightService_03" type="CSGBox3D" parent="Track/RoadSurface"]
-transform = Transform3D(0.891007, 0.000000, 0.453990, 0.000000, 1.000000, 0.000000, -0.453990, 0.000000, 0.891007, 34.5840, 0.0040, -264.4906)
-size = Vector3(8.2, 0.008, 36.0000)
+transform = Transform3D(0.891005, 0.000000, -0.453993, 0.000000, 1.000000, 0.000000, 0.453993, 0.000000, 0.891005, 34.5840, -0.1200, -264.4905)
+cast_shadow = 0
+size = Vector3(8.2, 0.2, 36.0000)
 material = SubResource("StandardMaterial3D_asphalt")
 
 [node name="RoadSeg_04" type="CSGBox3D" parent="Track/RoadSurface"]
-transform = Transform3D(0.809017, 0.000000, 0.587785, 0.000000, 1.000000, 0.000000, -0.587785, 0.000000, 0.809017, 36.4000, 0.0040, -297.0278)
-size = Vector3(14.0, 0.008, 30.0000)
+transform = Transform3D(0.809019, 0.000000, -0.587783, 0.000000, 1.000000, 0.000000, 0.587783, 0.000000, 0.809019, 36.4001, -0.1000, -297.0278)
+cast_shadow = 0
+size = Vector3(14.4, 0.2, 31.2000)
 material = SubResource("StandardMaterial3D_asphalt")
 
 [node name="LeftService_04" type="CSGBox3D" parent="Track/RoadSurface"]
-transform = Transform3D(0.809017, 0.000000, 0.587785, 0.000000, 1.000000, 0.000000, -0.587785, 0.000000, 0.809017, 23.6176, 0.0040, -306.3148)
-size = Vector3(7.6, 0.008, 36.0000)
+transform = Transform3D(0.809019, 0.000000, -0.587783, 0.000000, 1.000000, 0.000000, 0.587783, 0.000000, 0.809019, 23.6175, -0.1200, -306.3147)
+cast_shadow = 0
+size = Vector3(7.6, 0.2, 36.0000)
 material = SubResource("StandardMaterial3D_asphalt")
 
 [node name="RightService_04" type="CSGBox3D" parent="Track/RoadSurface"]
-transform = Transform3D(0.809017, 0.000000, 0.587785, 0.000000, 1.000000, 0.000000, -0.587785, 0.000000, 0.809017, 48.9398, 0.0040, -287.9171)
-size = Vector3(8.2, 0.008, 36.0000)
+transform = Transform3D(0.809019, 0.000000, -0.587783, 0.000000, 1.000000, 0.000000, 0.587783, 0.000000, 0.809019, 48.9398, -0.1200, -287.9171)
+cast_shadow = 0
+size = Vector3(8.2, 0.2, 36.0000)
 material = SubResource("StandardMaterial3D_asphalt")
 
 [node name="RoadSeg_05" type="CSGBox3D" parent="Track/RoadSurface"]
-transform = Transform3D(0.707107, 0.000000, 0.707107, 0.000000, 1.000000, 0.000000, -0.707107, 0.000000, 0.707107, 55.8234, 0.0040, -319.7697)
-size = Vector3(14.0, 0.008, 30.0000)
+transform = Transform3D(0.707107, 0.000000, -0.707106, 0.000000, 1.000000, 0.000000, 0.707106, 0.000000, 0.707107, 55.8234, -0.1000, -319.7697)
+cast_shadow = 0
+size = Vector3(14.4, 0.2, 31.2000)
 material = SubResource("StandardMaterial3D_asphalt")
 
 [node name="LeftService_05" type="CSGBox3D" parent="Track/RoadSurface"]
-transform = Transform3D(0.707107, 0.000000, 0.707107, 0.000000, 1.000000, 0.000000, -0.707107, 0.000000, 0.707107, 44.6511, 0.0040, -330.9419)
-size = Vector3(7.6, 0.008, 36.0000)
+transform = Transform3D(0.707107, 0.000000, -0.707106, 0.000000, 1.000000, 0.000000, 0.707106, 0.000000, 0.707107, 44.6511, -0.1200, -330.9420)
+cast_shadow = 0
+size = Vector3(7.6, 0.2, 36.0000)
 material = SubResource("StandardMaterial3D_asphalt")
 
 [node name="RightService_05" type="CSGBox3D" parent="Track/RoadSurface"]
-transform = Transform3D(0.707107, 0.000000, 0.707107, 0.000000, 1.000000, 0.000000, -0.707107, 0.000000, 0.707107, 66.7836, 0.0040, -308.8095)
-size = Vector3(8.2, 0.008, 36.0000)
+transform = Transform3D(0.707107, 0.000000, -0.707106, 0.000000, 1.000000, 0.000000, 0.707106, 0.000000, 0.707107, 66.7836, -0.1200, -308.8096)
+cast_shadow = 0
+size = Vector3(8.2, 0.2, 36.0000)
 material = SubResource("StandardMaterial3D_asphalt")
 
 [node name="RoadSeg_06" type="CSGBox3D" parent="Track/RoadSurface"]
-transform = Transform3D(0.707107, 0.000000, 0.707107, 0.000000, 1.000000, 0.000000, -0.707107, 0.000000, 0.707107, 91.1788, 0.0040, -355.1250)
-size = Vector3(14.0, 0.008, 70.0000)
+transform = Transform3D(0.707106, 0.000000, -0.707108, 0.000000, 1.000000, 0.000000, 0.707108, 0.000000, 0.707106, 91.1787, -0.1000, -355.1250)
+cast_shadow = 0
+size = Vector3(14.4, 0.2, 71.1999)
 material = SubResource("StandardMaterial3D_asphalt")
 
 [node name="LeftService_06" type="CSGBox3D" parent="Track/RoadSurface"]
-transform = Transform3D(0.707107, 0.000000, 0.707107, 0.000000, 1.000000, 0.000000, -0.707107, 0.000000, 0.707107, 80.0065, 0.0040, -366.2973)
-size = Vector3(7.6, 0.008, 76.0000)
+transform = Transform3D(0.707106, 0.000000, -0.707108, 0.000000, 1.000000, 0.000000, 0.707108, 0.000000, 0.707106, 80.0065, -0.1200, -366.2973)
+cast_shadow = 0
+size = Vector3(7.6, 0.2, 75.9999)
 material = SubResource("StandardMaterial3D_asphalt")
 
 [node name="RightService_06" type="CSGBox3D" parent="Track/RoadSurface"]
-transform = Transform3D(0.707107, 0.000000, 0.707107, 0.000000, 1.000000, 0.000000, -0.707107, 0.000000, 0.707107, 102.1389, 0.0040, -344.1648)
-size = Vector3(8.2, 0.008, 76.0000)
+transform = Transform3D(0.707106, 0.000000, -0.707108, 0.000000, 1.000000, 0.000000, 0.707108, 0.000000, 0.707106, 102.1389, -0.1200, -344.1648)
+cast_shadow = 0
+size = Vector3(8.2, 0.2, 75.9999)
 material = SubResource("StandardMaterial3D_asphalt")
 
 [node name="RoadSeg_07" type="CSGBox3D" parent="Track/RoadSurface"]
-transform = Transform3D(0.866025, 0.000000, 0.500000, 0.000000, 1.000000, 0.000000, -0.500000, 0.000000, 0.866025, 119.6775, 0.0040, -386.3689)
-size = Vector3(14.0, 0.008, 15.0000)
+transform = Transform3D(0.866026, 0.000000, -0.499999, 0.000000, 1.000000, 0.000000, 0.499999, 0.000000, 0.866026, 119.6775, -0.1000, -386.3689)
+cast_shadow = 0
+size = Vector3(14.4, 0.2, 16.2000)
 material = SubResource("StandardMaterial3D_asphalt")
 
 [node name="LeftService_07" type="CSGBox3D" parent="Track/RoadSurface"]
-transform = Transform3D(0.866025, 0.000000, 0.500000, 0.000000, 1.000000, 0.000000, -0.500000, 0.000000, 0.866025, 105.9943, 0.0040, -394.2689)
-size = Vector3(7.6, 0.008, 21.0000)
+transform = Transform3D(0.866026, 0.000000, -0.499999, 0.000000, 1.000000, 0.000000, 0.499999, 0.000000, 0.866026, 105.9943, -0.1200, -394.2689)
+cast_shadow = 0
+size = Vector3(7.6, 0.2, 21.0000)
 material = SubResource("StandardMaterial3D_asphalt")
 
 [node name="RightService_07" type="CSGBox3D" parent="Track/RoadSurface"]
-transform = Transform3D(0.866025, 0.000000, 0.500000, 0.000000, 1.000000, 0.000000, -0.500000, 0.000000, 0.866025, 133.1009, 0.0040, -378.6189)
-size = Vector3(8.2, 0.008, 21.0000)
+transform = Transform3D(0.866026, 0.000000, -0.499999, 0.000000, 1.000000, 0.000000, 0.499999, 0.000000, 0.866026, 133.1009, -0.1200, -378.6189)
+cast_shadow = 0
+size = Vector3(8.2, 0.2, 21.0000)
 material = SubResource("StandardMaterial3D_asphalt")
 
 [node name="RoadSeg_08" type="CSGBox3D" parent="Track/RoadSurface"]
-transform = Transform3D(0.965926, 0.000000, 0.258819, 0.000000, 1.000000, 0.000000, -0.258819, 0.000000, 0.965926, 125.3686, 0.0040, -400.1086)
-size = Vector3(14.0, 0.008, 15.0000)
+transform = Transform3D(0.965926, 0.000000, -0.258820, 0.000000, 1.000000, 0.000000, 0.258820, 0.000000, 0.965926, 125.3687, -0.1000, -400.1086)
+cast_shadow = 0
+size = Vector3(14.4, 0.2, 16.2000)
 material = SubResource("StandardMaterial3D_asphalt")
 
 [node name="LeftService_08" type="CSGBox3D" parent="Track/RoadSurface"]
-transform = Transform3D(0.965926, 0.000000, 0.258819, 0.000000, 1.000000, 0.000000, -0.258819, 0.000000, 0.965926, 110.1070, 0.0040, -404.1979)
-size = Vector3(7.6, 0.008, 21.0000)
+transform = Transform3D(0.965926, 0.000000, -0.258820, 0.000000, 1.000000, 0.000000, 0.258820, 0.000000, 0.965926, 110.1070, -0.1200, -404.1979)
+cast_shadow = 0
+size = Vector3(7.6, 0.2, 21.0000)
 material = SubResource("StandardMaterial3D_asphalt")
 
 [node name="RightService_08" type="CSGBox3D" parent="Track/RoadSurface"]
-transform = Transform3D(0.965926, 0.000000, 0.258819, 0.000000, 1.000000, 0.000000, -0.258819, 0.000000, 0.965926, 140.3405, 0.0040, -396.0969)
-size = Vector3(8.2, 0.008, 21.0000)
+transform = Transform3D(0.965926, 0.000000, -0.258820, 0.000000, 1.000000, 0.000000, 0.258820, 0.000000, 0.965926, 140.3405, -0.1200, -396.0968)
+cast_shadow = 0
+size = Vector3(8.2, 0.2, 21.0000)
 material = SubResource("StandardMaterial3D_asphalt")
 
 [node name="RoadSeg_09" type="CSGBox3D" parent="Track/RoadSurface"]
-transform = Transform3D(1.000000, 0.000000, 0.000000, 0.000000, 1.000000, 0.000000, -0.000000, 0.000000, 1.000000, 127.3098, 0.0040, -414.8530)
-size = Vector3(14.0, 0.008, 15.0000)
+transform = Transform3D(1.000000, 0.000000, 0.000000, 0.000000, 1.000000, 0.000000, 0.000000, 0.000000, 1.000000, 127.3098, -0.1000, -414.8530)
+cast_shadow = 0
+size = Vector3(14.4, 0.2, 16.2000)
 material = SubResource("StandardMaterial3D_asphalt")
 
 [node name="LeftService_09" type="CSGBox3D" parent="Track/RoadSurface"]
-transform = Transform3D(1.000000, 0.000000, 0.000000, 0.000000, 1.000000, 0.000000, -0.000000, 0.000000, 1.000000, 111.5098, 0.0040, -414.8530)
-size = Vector3(7.6, 0.008, 21.0000)
+transform = Transform3D(1.000000, 0.000000, 0.000000, 0.000000, 1.000000, 0.000000, 0.000000, 0.000000, 1.000000, 111.5098, -0.1200, -414.8530)
+cast_shadow = 0
+size = Vector3(7.6, 0.2, 21.0000)
 material = SubResource("StandardMaterial3D_asphalt")
 
 [node name="RightService_09" type="CSGBox3D" parent="Track/RoadSurface"]
-transform = Transform3D(1.000000, 0.000000, 0.000000, 0.000000, 1.000000, 0.000000, -0.000000, 0.000000, 1.000000, 142.8098, 0.0040, -414.8530)
-size = Vector3(8.2, 0.008, 21.0000)
+transform = Transform3D(1.000000, 0.000000, 0.000000, 0.000000, 1.000000, 0.000000, 0.000000, 0.000000, 1.000000, 142.8098, -0.1200, -414.8530)
+cast_shadow = 0
+size = Vector3(8.2, 0.2, 21.0000)
 material = SubResource("StandardMaterial3D_asphalt")
 
 [node name="RoadSeg_10" type="CSGBox3D" parent="Track/RoadSurface"]
-transform = Transform3D(0.965926, 0.000000, -0.258819, 0.000000, 1.000000, 0.000000, 0.258819, 0.000000, 0.965926, 125.3686, 0.0040, -429.5974)
-size = Vector3(14.0, 0.008, 15.0000)
+transform = Transform3D(0.965926, 0.000000, 0.258820, 0.000000, 1.000000, 0.000000, -0.258820, 0.000000, 0.965926, 125.3687, -0.1000, -429.5974)
+cast_shadow = 0
+size = Vector3(14.4, 0.2, 16.2000)
 material = SubResource("StandardMaterial3D_asphalt")
 
 [node name="LeftService_10" type="CSGBox3D" parent="Track/RoadSurface"]
-transform = Transform3D(0.965926, 0.000000, -0.258819, 0.000000, 1.000000, 0.000000, 0.258819, 0.000000, 0.965926, 110.1070, 0.0040, -425.5081)
-size = Vector3(7.6, 0.008, 21.0000)
+transform = Transform3D(0.965926, 0.000000, 0.258820, 0.000000, 1.000000, 0.000000, -0.258820, 0.000000, 0.965926, 110.1070, -0.1200, -425.5081)
+cast_shadow = 0
+size = Vector3(7.6, 0.2, 21.0000)
 material = SubResource("StandardMaterial3D_asphalt")
 
 [node name="RightService_10" type="CSGBox3D" parent="Track/RoadSurface"]
-transform = Transform3D(0.965926, 0.000000, -0.258819, 0.000000, 1.000000, 0.000000, 0.258819, 0.000000, 0.965926, 140.3405, 0.0040, -433.6091)
-size = Vector3(8.2, 0.008, 21.0000)
+transform = Transform3D(0.965926, 0.000000, 0.258820, 0.000000, 1.000000, 0.000000, -0.258820, 0.000000, 0.965926, 140.3405, -0.1200, -433.6092)
+cast_shadow = 0
+size = Vector3(8.2, 0.2, 21.0000)
 material = SubResource("StandardMaterial3D_asphalt")
 
 [node name="RoadSeg_11" type="CSGBox3D" parent="Track/RoadSurface"]
-transform = Transform3D(0.866025, 0.000000, -0.500000, 0.000000, 1.000000, 0.000000, 0.500000, 0.000000, 0.866025, 119.6775, 0.0040, -443.3371)
-size = Vector3(14.0, 0.008, 15.0000)
+transform = Transform3D(0.866026, 0.000000, 0.499999, 0.000000, 1.000000, 0.000000, -0.499999, 0.000000, 0.866026, 119.6775, -0.1000, -443.3371)
+cast_shadow = 0
+size = Vector3(14.4, 0.2, 16.2000)
 material = SubResource("StandardMaterial3D_asphalt")
 
 [node name="LeftService_11" type="CSGBox3D" parent="Track/RoadSurface"]
-transform = Transform3D(0.866025, 0.000000, -0.500000, 0.000000, 1.000000, 0.000000, 0.500000, 0.000000, 0.866025, 105.9943, 0.0040, -435.4371)
-size = Vector3(7.6, 0.008, 21.0000)
+transform = Transform3D(0.866026, 0.000000, 0.499999, 0.000000, 1.000000, 0.000000, -0.499999, 0.000000, 0.866026, 105.9943, -0.1200, -435.4371)
+cast_shadow = 0
+size = Vector3(7.6, 0.2, 21.0000)
 material = SubResource("StandardMaterial3D_asphalt")
 
 [node name="RightService_11" type="CSGBox3D" parent="Track/RoadSurface"]
-transform = Transform3D(0.866025, 0.000000, -0.500000, 0.000000, 1.000000, 0.000000, 0.500000, 0.000000, 0.866025, 133.1009, 0.0040, -451.0871)
-size = Vector3(8.2, 0.008, 21.0000)
+transform = Transform3D(0.866026, 0.000000, 0.499999, 0.000000, 1.000000, 0.000000, -0.499999, 0.000000, 0.866026, 133.1009, -0.1200, -451.0871)
+cast_shadow = 0
+size = Vector3(8.2, 0.2, 21.0000)
 material = SubResource("StandardMaterial3D_asphalt")
 
 [node name="RoadSeg_12" type="CSGBox3D" parent="Track/RoadSurface"]
-transform = Transform3D(0.707107, 0.000000, -0.707107, 0.000000, 1.000000, 0.000000, 0.707107, 0.000000, 0.707107, 110.6242, 0.0040, -455.1356)
-size = Vector3(14.0, 0.008, 15.0000)
+transform = Transform3D(0.707107, 0.000000, 0.707107, 0.000000, 1.000000, 0.000000, -0.707107, 0.000000, 0.707107, 110.6242, -0.1000, -455.1356)
+cast_shadow = 0
+size = Vector3(14.4, 0.2, 16.2000)
 material = SubResource("StandardMaterial3D_asphalt")
 
 [node name="LeftService_12" type="CSGBox3D" parent="Track/RoadSurface"]
-transform = Transform3D(0.707107, 0.000000, -0.707107, 0.000000, 1.000000, 0.000000, 0.707107, 0.000000, 0.707107, 99.4519, 0.0040, -443.9633)
-size = Vector3(7.6, 0.008, 21.0000)
+transform = Transform3D(0.707107, 0.000000, 0.707107, 0.000000, 1.000000, 0.000000, -0.707107, 0.000000, 0.707107, 99.4519, -0.1200, -443.9633)
+cast_shadow = 0
+size = Vector3(7.6, 0.2, 21.0000)
 material = SubResource("StandardMaterial3D_asphalt")
 
 [node name="RightService_12" type="CSGBox3D" parent="Track/RoadSurface"]
-transform = Transform3D(0.707107, 0.000000, -0.707107, 0.000000, 1.000000, 0.000000, 0.707107, 0.000000, 0.707107, 121.5843, 0.0040, -466.0957)
-size = Vector3(8.2, 0.008, 21.0000)
+transform = Transform3D(0.707107, 0.000000, 0.707107, 0.000000, 1.000000, 0.000000, -0.707107, 0.000000, 0.707107, 121.5844, -0.1200, -466.0958)
+cast_shadow = 0
+size = Vector3(8.2, 0.2, 21.0000)
 material = SubResource("StandardMaterial3D_asphalt")
 
 [node name="RoadSeg_13" type="CSGBox3D" parent="Track/RoadSurface"]
-transform = Transform3D(0.707107, 0.000000, -0.707107, 0.000000, 1.000000, 0.000000, 0.707107, 0.000000, 0.707107, 73.5011, 0.0040, -492.2587)
-size = Vector3(14.0, 0.008, 90.0000)
+transform = Transform3D(0.707107, 0.000000, 0.707107, 0.000000, 1.000000, 0.000000, -0.707107, 0.000000, 0.707107, 73.5011, -0.1000, -492.2587)
+cast_shadow = 0
+size = Vector3(14.4, 0.2, 91.2000)
 material = SubResource("StandardMaterial3D_asphalt")
 
 [node name="LeftService_13" type="CSGBox3D" parent="Track/RoadSurface"]
-transform = Transform3D(0.707107, 0.000000, -0.707107, 0.000000, 1.000000, 0.000000, 0.707107, 0.000000, 0.707107, 62.3288, 0.0040, -481.0864)
-size = Vector3(7.6, 0.008, 96.0000)
+transform = Transform3D(0.707107, 0.000000, 0.707107, 0.000000, 1.000000, 0.000000, -0.707107, 0.000000, 0.707107, 62.3288, -0.1200, -481.0864)
+cast_shadow = 0
+size = Vector3(7.6, 0.2, 96.0000)
 material = SubResource("StandardMaterial3D_asphalt")
 
 [node name="RightService_13" type="CSGBox3D" parent="Track/RoadSurface"]
-transform = Transform3D(0.707107, 0.000000, -0.707107, 0.000000, 1.000000, 0.000000, 0.707107, 0.000000, 0.707107, 84.4612, 0.0040, -503.2188)
-size = Vector3(8.2, 0.008, 96.0000)
+transform = Transform3D(0.707107, 0.000000, 0.707107, 0.000000, 1.000000, 0.000000, -0.707107, 0.000000, 0.707107, 84.4613, -0.1200, -503.2188)
+cast_shadow = 0
+size = Vector3(8.2, 0.2, 96.0000)
 material = SubResource("StandardMaterial3D_asphalt")
 
 [node name="RoadSeg_14" type="CSGBox3D" parent="Track/RoadSurface"]
-transform = Transform3D(0.707107, 0.000000, -0.707107, 0.000000, 1.000000, 0.000000, 0.707107, 0.000000, 0.707107, -14.8873, 0.0040, -580.6470)
-size = Vector3(14.0, 0.008, 160.0000)
+transform = Transform3D(0.707107, 0.000000, 0.707107, 0.000000, 1.000000, 0.000000, -0.707107, 0.000000, 0.707107, -14.8873, -0.1000, -580.6470)
+cast_shadow = 0
+size = Vector3(14.4, 0.2, 161.2000)
 material = SubResource("StandardMaterial3D_asphalt")
 
 [node name="LeftService_14" type="CSGBox3D" parent="Track/RoadSurface"]
-transform = Transform3D(0.707107, 0.000000, -0.707107, 0.000000, 1.000000, 0.000000, 0.707107, 0.000000, 0.707107, -26.0595, 0.0040, -569.4747)
-size = Vector3(7.6, 0.008, 166.0000)
+transform = Transform3D(0.707107, 0.000000, 0.707107, 0.000000, 1.000000, 0.000000, -0.707107, 0.000000, 0.707107, -26.0595, -0.1200, -569.4747)
+cast_shadow = 0
+size = Vector3(7.6, 0.2, 166.0000)
 material = SubResource("StandardMaterial3D_asphalt")
 
 [node name="RightService_14" type="CSGBox3D" parent="Track/RoadSurface"]
-transform = Transform3D(0.707107, 0.000000, -0.707107, 0.000000, 1.000000, 0.000000, 0.707107, 0.000000, 0.707107, -3.9271, 0.0040, -591.6072)
-size = Vector3(8.2, 0.008, 166.0000)
+transform = Transform3D(0.707107, 0.000000, 0.707107, 0.000000, 1.000000, 0.000000, -0.707107, 0.000000, 0.707107, -3.9271, -0.1200, -591.6072)
+cast_shadow = 0
+size = Vector3(8.2, 0.2, 166.0000)
 material = SubResource("StandardMaterial3D_asphalt")
 
 [node name="RoadSeg_15" type="CSGBox3D" parent="Track/RoadSurface"]
-transform = Transform3D(0.819152, 0.000000, -0.573576, 0.000000, 1.000000, 0.000000, 0.573576, 0.000000, 0.819152, -78.6255, 0.0040, -647.4550)
-size = Vector3(14.0, 0.008, 25.0000)
+transform = Transform3D(0.819153, 0.000000, 0.573576, 0.000000, 1.000000, 0.000000, -0.573576, 0.000000, 0.819153, -78.6255, -0.1000, -647.4550)
+cast_shadow = 0
+size = Vector3(14.4, 0.2, 26.2000)
 material = SubResource("StandardMaterial3D_asphalt")
 
 [node name="LeftService_15" type="CSGBox3D" parent="Track/RoadSurface"]
-transform = Transform3D(0.819152, 0.000000, -0.573576, 0.000000, 1.000000, 0.000000, 0.573576, 0.000000, 0.819152, -91.5681, 0.0040, -638.3925)
-size = Vector3(7.6, 0.008, 31.0000)
+transform = Transform3D(0.819153, 0.000000, 0.573576, 0.000000, 1.000000, 0.000000, -0.573576, 0.000000, 0.819153, -91.5681, -0.1200, -638.3925)
+cast_shadow = 0
+size = Vector3(7.6, 0.2, 31.0000)
 material = SubResource("StandardMaterial3D_asphalt")
 
 [node name="RightService_15" type="CSGBox3D" parent="Track/RoadSurface"]
-transform = Transform3D(0.819152, 0.000000, -0.573576, 0.000000, 1.000000, 0.000000, 0.573576, 0.000000, 0.819152, -65.9287, 0.0040, -656.3454)
-size = Vector3(8.2, 0.008, 31.0000)
+transform = Transform3D(0.819153, 0.000000, 0.573576, 0.000000, 1.000000, 0.000000, -0.573576, 0.000000, 0.819153, -65.9286, -0.1200, -656.3454)
+cast_shadow = 0
+size = Vector3(8.2, 0.2, 31.0000)
 material = SubResource("StandardMaterial3D_asphalt")
 
 [node name="RoadSeg_16" type="CSGBox3D" parent="Track/RoadSurface"]
-transform = Transform3D(0.906308, 0.000000, -0.422618, 0.000000, 1.000000, 0.000000, 0.422618, 0.000000, 0.906308, -91.0779, 0.0040, -669.0232)
-size = Vector3(14.0, 0.008, 25.0000)
+transform = Transform3D(0.906307, 0.000000, 0.422620, 0.000000, 1.000000, 0.000000, -0.422620, 0.000000, 0.906307, -91.0779, -0.1000, -669.0233)
+cast_shadow = 0
+size = Vector3(14.4, 0.2, 26.2000)
 material = SubResource("StandardMaterial3D_asphalt")
 
 [node name="LeftService_16" type="CSGBox3D" parent="Track/RoadSurface"]
-transform = Transform3D(0.906308, 0.000000, -0.422618, 0.000000, 1.000000, 0.000000, 0.422618, 0.000000, 0.906308, -105.3976, 0.0040, -662.3458)
-size = Vector3(7.6, 0.008, 31.0000)
+transform = Transform3D(0.906307, 0.000000, 0.422620, 0.000000, 1.000000, 0.000000, -0.422620, 0.000000, 0.906307, -105.3976, -0.1200, -662.3459)
+cast_shadow = 0
+size = Vector3(7.6, 0.2, 31.0000)
 material = SubResource("StandardMaterial3D_asphalt")
 
 [node name="RightService_16" type="CSGBox3D" parent="Track/RoadSurface"]
-transform = Transform3D(0.906308, 0.000000, -0.422618, 0.000000, 1.000000, 0.000000, 0.422618, 0.000000, 0.906308, -77.0302, 0.0040, -675.5738)
-size = Vector3(8.2, 0.008, 31.0000)
+transform = Transform3D(0.906307, 0.000000, 0.422620, 0.000000, 1.000000, 0.000000, -0.422620, 0.000000, 0.906307, -77.0302, -0.1200, -675.5739)
+cast_shadow = 0
+size = Vector3(8.2, 0.2, 31.0000)
 material = SubResource("StandardMaterial3D_asphalt")
 
 [node name="RoadSeg_17" type="CSGBox3D" parent="Track/RoadSurface"]
-transform = Transform3D(0.965926, 0.000000, -0.258819, 0.000000, 1.000000, 0.000000, 0.258819, 0.000000, 0.965926, -99.5959, 0.0040, -692.4261)
-size = Vector3(14.0, 0.008, 25.0000)
+transform = Transform3D(0.965926, 0.000000, 0.258817, 0.000000, 1.000000, 0.000000, -0.258817, 0.000000, 0.965926, -99.5959, -0.1000, -692.4261)
+cast_shadow = 0
+size = Vector3(14.4, 0.2, 26.1999)
 material = SubResource("StandardMaterial3D_asphalt")
 
 [node name="LeftService_17" type="CSGBox3D" parent="Track/RoadSurface"]
-transform = Transform3D(0.965926, 0.000000, -0.258819, 0.000000, 1.000000, 0.000000, 0.258819, 0.000000, 0.965926, -114.8575, 0.0040, -688.3368)
-size = Vector3(7.6, 0.008, 31.0000)
+transform = Transform3D(0.965926, 0.000000, 0.258817, 0.000000, 1.000000, 0.000000, -0.258817, 0.000000, 0.965926, -114.8575, -0.1200, -688.3369)
+cast_shadow = 0
+size = Vector3(7.6, 0.2, 30.9999)
 material = SubResource("StandardMaterial3D_asphalt")
 
 [node name="RightService_17" type="CSGBox3D" parent="Track/RoadSurface"]
-transform = Transform3D(0.965926, 0.000000, -0.258819, 0.000000, 1.000000, 0.000000, 0.258819, 0.000000, 0.965926, -84.6241, 0.0040, -696.4378)
-size = Vector3(8.2, 0.008, 31.0000)
+transform = Transform3D(0.965926, 0.000000, 0.258817, 0.000000, 1.000000, 0.000000, -0.258817, 0.000000, 0.965926, -84.6240, -0.1200, -696.4378)
+cast_shadow = 0
+size = Vector3(8.2, 0.2, 30.9999)
 material = SubResource("StandardMaterial3D_asphalt")
 
 [node name="RoadSeg_18" type="CSGBox3D" parent="Track/RoadSurface"]
-transform = Transform3D(0.996195, 0.000000, -0.087156, 0.000000, 1.000000, 0.000000, 0.087156, 0.000000, 0.996195, -103.9206, 0.0040, -716.9526)
-size = Vector3(14.0, 0.008, 25.0000)
+transform = Transform3D(0.996195, 0.000000, 0.087156, 0.000000, 1.000000, 0.000000, -0.087156, 0.000000, 0.996195, -103.9205, -0.1000, -716.9526)
+cast_shadow = 0
+size = Vector3(14.4, 0.2, 26.2000)
 material = SubResource("StandardMaterial3D_asphalt")
 
 [node name="LeftService_18" type="CSGBox3D" parent="Track/RoadSurface"]
-transform = Transform3D(0.996195, 0.000000, -0.087156, 0.000000, 1.000000, 0.000000, 0.087156, 0.000000, 0.996195, -119.6605, 0.0040, -715.5756)
-size = Vector3(7.6, 0.008, 31.0000)
+transform = Transform3D(0.996195, 0.000000, 0.087156, 0.000000, 1.000000, 0.000000, -0.087156, 0.000000, 0.996195, -119.6604, -0.1200, -715.5756)
+cast_shadow = 0
+size = Vector3(7.6, 0.2, 31.0000)
 material = SubResource("StandardMaterial3D_asphalt")
 
 [node name="RightService_18" type="CSGBox3D" parent="Track/RoadSurface"]
-transform = Transform3D(0.996195, 0.000000, -0.087156, 0.000000, 1.000000, 0.000000, 0.087156, 0.000000, 0.996195, -88.4796, 0.0040, -718.3036)
-size = Vector3(8.2, 0.008, 31.0000)
+transform = Transform3D(0.996195, 0.000000, 0.087156, 0.000000, 1.000000, 0.000000, -0.087156, 0.000000, 0.996195, -88.4795, -0.1200, -718.3035)
+cast_shadow = 0
+size = Vector3(8.2, 0.2, 31.0000)
 material = SubResource("StandardMaterial3D_asphalt")
 
 [node name="RoadSeg_19" type="CSGBox3D" parent="Track/RoadSurface"]
-transform = Transform3D(0.996195, 0.000000, 0.087156, 0.000000, 1.000000, 0.000000, -0.087156, 0.000000, 0.996195, -103.9206, 0.0040, -741.8575)
-size = Vector3(14.0, 0.008, 25.0000)
+transform = Transform3D(0.996195, 0.000000, -0.087156, 0.000000, 1.000000, 0.000000, 0.087156, 0.000000, 0.996195, -103.9205, -0.1000, -741.8575)
+cast_shadow = 0
+size = Vector3(14.4, 0.2, 26.1999)
 material = SubResource("StandardMaterial3D_asphalt")
 
 [node name="LeftService_19" type="CSGBox3D" parent="Track/RoadSurface"]
-transform = Transform3D(0.996195, 0.000000, 0.087156, 0.000000, 1.000000, 0.000000, -0.087156, 0.000000, 0.996195, -119.6605, 0.0040, -743.2346)
-size = Vector3(7.6, 0.008, 31.0000)
+transform = Transform3D(0.996195, 0.000000, -0.087156, 0.000000, 1.000000, 0.000000, 0.087156, 0.000000, 0.996195, -119.6604, -0.1200, -743.2346)
+cast_shadow = 0
+size = Vector3(7.6, 0.2, 30.9999)
 material = SubResource("StandardMaterial3D_asphalt")
 
 [node name="RightService_19" type="CSGBox3D" parent="Track/RoadSurface"]
-transform = Transform3D(0.996195, 0.000000, 0.087156, 0.000000, 1.000000, 0.000000, -0.087156, 0.000000, 0.996195, -88.4796, 0.0040, -740.5066)
-size = Vector3(8.2, 0.008, 31.0000)
+transform = Transform3D(0.996195, 0.000000, -0.087156, 0.000000, 1.000000, 0.000000, 0.087156, 0.000000, 0.996195, -88.4795, -0.1200, -740.5065)
+cast_shadow = 0
+size = Vector3(8.2, 0.2, 30.9999)
 material = SubResource("StandardMaterial3D_asphalt")
 
 [node name="RoadSeg_20" type="CSGBox3D" parent="Track/RoadSurface"]
-transform = Transform3D(0.965926, 0.000000, 0.258819, 0.000000, 1.000000, 0.000000, -0.258819, 0.000000, 0.965926, -99.5959, 0.0040, -766.3840)
-size = Vector3(14.0, 0.008, 25.0000)
+transform = Transform3D(0.965927, 0.000000, -0.258815, 0.000000, 1.000000, 0.000000, 0.258815, 0.000000, 0.965927, -99.5959, -0.1000, -766.3840)
+cast_shadow = 0
+size = Vector3(14.4, 0.2, 26.2001)
 material = SubResource("StandardMaterial3D_asphalt")
 
 [node name="LeftService_20" type="CSGBox3D" parent="Track/RoadSurface"]
-transform = Transform3D(0.965926, 0.000000, 0.258819, 0.000000, 1.000000, 0.000000, -0.258819, 0.000000, 0.965926, -114.8575, 0.0040, -770.4734)
-size = Vector3(7.6, 0.008, 31.0000)
+transform = Transform3D(0.965927, 0.000000, -0.258815, 0.000000, 1.000000, 0.000000, 0.258815, 0.000000, 0.965927, -114.8575, -0.1200, -770.4733)
+cast_shadow = 0
+size = Vector3(7.6, 0.2, 31.0001)
 material = SubResource("StandardMaterial3D_asphalt")
 
 [node name="RightService_20" type="CSGBox3D" parent="Track/RoadSurface"]
-transform = Transform3D(0.965926, 0.000000, 0.258819, 0.000000, 1.000000, 0.000000, -0.258819, 0.000000, 0.965926, -84.6241, 0.0040, -762.3723)
-size = Vector3(8.2, 0.008, 31.0000)
+transform = Transform3D(0.965927, 0.000000, -0.258815, 0.000000, 1.000000, 0.000000, 0.258815, 0.000000, 0.965927, -84.6240, -0.1200, -762.3724)
+cast_shadow = 0
+size = Vector3(8.2, 0.2, 31.0001)
 material = SubResource("StandardMaterial3D_asphalt")
 
 [node name="RoadSeg_21" type="CSGBox3D" parent="Track/RoadSurface"]
-transform = Transform3D(0.965926, 0.000000, 0.258819, 0.000000, 1.000000, 0.000000, -0.258819, 0.000000, 0.965926, -76.9492, 0.0040, -850.9025)
-size = Vector3(14.0, 0.008, 150.0000)
+transform = Transform3D(0.965926, 0.000000, -0.258819, 0.000000, 1.000000, 0.000000, 0.258819, 0.000000, 0.965926, -76.9492, -0.1000, -850.9026)
+cast_shadow = 0
+size = Vector3(14.4, 0.2, 151.2000)
 material = SubResource("StandardMaterial3D_asphalt")
 
 [node name="LeftService_21" type="CSGBox3D" parent="Track/RoadSurface"]
-transform = Transform3D(0.965926, 0.000000, 0.258819, 0.000000, 1.000000, 0.000000, -0.258819, 0.000000, 0.965926, -92.2109, 0.0040, -854.9919)
-size = Vector3(7.6, 0.008, 156.0000)
+transform = Transform3D(0.965926, 0.000000, -0.258819, 0.000000, 1.000000, 0.000000, 0.258819, 0.000000, 0.965926, -92.2109, -0.1200, -854.9919)
+cast_shadow = 0
+size = Vector3(7.6, 0.2, 156.0000)
 material = SubResource("StandardMaterial3D_asphalt")
 
 [node name="RightService_21" type="CSGBox3D" parent="Track/RoadSurface"]
-transform = Transform3D(0.965926, 0.000000, 0.258819, 0.000000, 1.000000, 0.000000, -0.258819, 0.000000, 0.965926, -61.9774, 0.0040, -846.8908)
-size = Vector3(8.2, 0.008, 156.0000)
+transform = Transform3D(0.965926, 0.000000, -0.258819, 0.000000, 1.000000, 0.000000, 0.258819, 0.000000, 0.965926, -61.9774, -0.1200, -846.8909)
+cast_shadow = 0
+size = Vector3(8.2, 0.2, 156.0000)
 material = SubResource("StandardMaterial3D_asphalt")
 
 [node name="RoadSeg_22" type="CSGBox3D" parent="Track/RoadSurface"]
-transform = Transform3D(0.991445, 0.000000, 0.130526, 0.000000, 1.000000, 0.000000, -0.130526, 0.000000, 0.991445, -56.2326, 0.0040, -933.2614)
-size = Vector3(14.0, 0.008, 20.0000)
+transform = Transform3D(0.991445, 0.000000, -0.130525, 0.000000, 1.000000, 0.000000, 0.130525, 0.000000, 0.991445, -56.2326, -0.1000, -933.2615)
+cast_shadow = 0
+size = Vector3(14.4, 0.2, 21.2000)
 material = SubResource("StandardMaterial3D_asphalt")
 
 [node name="LeftService_22" type="CSGBox3D" parent="Track/RoadSurface"]
-transform = Transform3D(0.991445, 0.000000, 0.130526, 0.000000, 1.000000, 0.000000, -0.130526, 0.000000, 0.991445, -71.8974, 0.0040, -935.3237)
-size = Vector3(7.6, 0.008, 26.0000)
+transform = Transform3D(0.991445, 0.000000, -0.130525, 0.000000, 1.000000, 0.000000, 0.130525, 0.000000, 0.991445, -71.8974, -0.1200, -935.3238)
+cast_shadow = 0
+size = Vector3(7.6, 0.2, 26.0000)
 material = SubResource("StandardMaterial3D_asphalt")
 
 [node name="RightService_22" type="CSGBox3D" parent="Track/RoadSurface"]
-transform = Transform3D(0.991445, 0.000000, 0.130526, 0.000000, 1.000000, 0.000000, -0.130526, 0.000000, 0.991445, -40.8652, 0.0040, -931.2383)
-size = Vector3(8.2, 0.008, 26.0000)
+transform = Transform3D(0.991445, 0.000000, -0.130525, 0.000000, 1.000000, 0.000000, 0.130525, 0.000000, 0.991445, -40.8652, -0.1200, -931.2383)
+cast_shadow = 0
+size = Vector3(8.2, 0.2, 26.0000)
 material = SubResource("StandardMaterial3D_asphalt")
 
 [node name="RoadSeg_23" type="CSGBox3D" parent="Track/RoadSurface"]
-transform = Transform3D(1.000000, 0.000000, 0.000000, 0.000000, 1.000000, 0.000000, -0.000000, 0.000000, 1.000000, -54.9273, 0.0040, -953.1759)
-size = Vector3(14.0, 0.008, 20.0000)
+transform = Transform3D(1.000000, 0.000000, 0.000000, 0.000000, 1.000000, 0.000000, 0.000000, 0.000000, 1.000000, -54.9273, -0.1000, -953.1759)
+cast_shadow = 0
+size = Vector3(14.4, 0.2, 21.2000)
 material = SubResource("StandardMaterial3D_asphalt")
 
 [node name="LeftService_23" type="CSGBox3D" parent="Track/RoadSurface"]
-transform = Transform3D(1.000000, 0.000000, 0.000000, 0.000000, 1.000000, 0.000000, -0.000000, 0.000000, 1.000000, -70.7273, 0.0040, -953.1759)
-size = Vector3(7.6, 0.008, 26.0000)
+transform = Transform3D(1.000000, 0.000000, 0.000000, 0.000000, 1.000000, 0.000000, 0.000000, 0.000000, 1.000000, -70.7273, -0.1200, -953.1759)
+cast_shadow = 0
+size = Vector3(7.6, 0.2, 26.0000)
 material = SubResource("StandardMaterial3D_asphalt")
 
 [node name="RightService_23" type="CSGBox3D" parent="Track/RoadSurface"]
-transform = Transform3D(1.000000, 0.000000, 0.000000, 0.000000, 1.000000, 0.000000, -0.000000, 0.000000, 1.000000, -39.4273, 0.0040, -953.1759)
-size = Vector3(8.2, 0.008, 26.0000)
+transform = Transform3D(1.000000, 0.000000, 0.000000, 0.000000, 1.000000, 0.000000, 0.000000, 0.000000, 1.000000, -39.4273, -0.1200, -953.1759)
+cast_shadow = 0
+size = Vector3(8.2, 0.2, 26.0000)
 material = SubResource("StandardMaterial3D_asphalt")
 
 [node name="RoadSeg_24" type="CSGBox3D" parent="Track/RoadSurface"]
-transform = Transform3D(0.991445, 0.000000, -0.130526, 0.000000, 1.000000, 0.000000, 0.130526, 0.000000, 0.991445, -56.2326, 0.0040, -973.0903)
-size = Vector3(14.0, 0.008, 20.0000)
+transform = Transform3D(0.991445, 0.000000, 0.130525, 0.000000, 1.000000, 0.000000, -0.130525, 0.000000, 0.991445, -56.2326, -0.1000, -973.0903)
+cast_shadow = 0
+size = Vector3(14.4, 0.2, 21.2000)
 material = SubResource("StandardMaterial3D_asphalt")
 
 [node name="LeftService_24" type="CSGBox3D" parent="Track/RoadSurface"]
-transform = Transform3D(0.991445, 0.000000, -0.130526, 0.000000, 1.000000, 0.000000, 0.130526, 0.000000, 0.991445, -71.8974, 0.0040, -971.0280)
-size = Vector3(7.6, 0.008, 26.0000)
+transform = Transform3D(0.991445, 0.000000, 0.130525, 0.000000, 1.000000, 0.000000, -0.130525, 0.000000, 0.991445, -71.8974, -0.1200, -971.0280)
+cast_shadow = 0
+size = Vector3(7.6, 0.2, 26.0000)
 material = SubResource("StandardMaterial3D_asphalt")
 
 [node name="RightService_24" type="CSGBox3D" parent="Track/RoadSurface"]
-transform = Transform3D(0.991445, 0.000000, -0.130526, 0.000000, 1.000000, 0.000000, 0.130526, 0.000000, 0.991445, -40.8652, 0.0040, -975.1135)
-size = Vector3(8.2, 0.008, 26.0000)
+transform = Transform3D(0.991445, 0.000000, 0.130525, 0.000000, 1.000000, 0.000000, -0.130525, 0.000000, 0.991445, -40.8652, -0.1200, -975.1135)
+cast_shadow = 0
+size = Vector3(8.2, 0.2, 26.0000)
 material = SubResource("StandardMaterial3D_asphalt")
 
 [node name="RoadSeg_25" type="CSGBox3D" parent="Track/RoadSurface"]
-transform = Transform3D(0.965926, 0.000000, -0.258819, 0.000000, 1.000000, 0.000000, 0.258819, 0.000000, 0.965926, -60.1260, 0.0040, -992.6640)
-size = Vector3(14.0, 0.008, 20.0000)
+transform = Transform3D(0.965926, 0.000000, 0.258820, 0.000000, 1.000000, 0.000000, -0.258820, 0.000000, 0.965926, -60.1260, -0.1000, -992.6641)
+cast_shadow = 0
+size = Vector3(14.4, 0.2, 21.2000)
 material = SubResource("StandardMaterial3D_asphalt")
 
 [node name="LeftService_25" type="CSGBox3D" parent="Track/RoadSurface"]
-transform = Transform3D(0.965926, 0.000000, -0.258819, 0.000000, 1.000000, 0.000000, 0.258819, 0.000000, 0.965926, -75.3876, 0.0040, -988.5747)
-size = Vector3(7.6, 0.008, 26.0000)
+transform = Transform3D(0.965926, 0.000000, 0.258820, 0.000000, 1.000000, 0.000000, -0.258820, 0.000000, 0.965926, -75.3876, -0.1200, -988.5747)
+cast_shadow = 0
+size = Vector3(7.6, 0.2, 26.0000)
 material = SubResource("StandardMaterial3D_asphalt")
 
 [node name="RightService_25" type="CSGBox3D" parent="Track/RoadSurface"]
-transform = Transform3D(0.965926, 0.000000, -0.258819, 0.000000, 1.000000, 0.000000, 0.258819, 0.000000, 0.965926, -45.1542, 0.0040, -996.6757)
-size = Vector3(8.2, 0.008, 26.0000)
+transform = Transform3D(0.965926, 0.000000, 0.258820, 0.000000, 1.000000, 0.000000, -0.258820, 0.000000, 0.965926, -45.1542, -0.1200, -996.6758)
+cast_shadow = 0
+size = Vector3(8.2, 0.2, 26.0000)
 material = SubResource("StandardMaterial3D_asphalt")
 
 [node name="RoadSeg_26" type="CSGBox3D" parent="Track/RoadSurface"]
-transform = Transform3D(0.965926, 0.000000, -0.258819, 0.000000, 1.000000, 0.000000, 0.258819, 0.000000, 0.965926, -70.4788, 0.0040, -1031.3010)
-size = Vector3(14.0, 0.008, 60.0000)
+transform = Transform3D(0.965926, 0.000000, 0.258819, 0.000000, 1.000000, 0.000000, -0.258819, 0.000000, 0.965926, -70.4788, -0.1000, -1031.3010)
+cast_shadow = 0
+size = Vector3(14.4, 0.2, 61.1999)
 material = SubResource("StandardMaterial3D_asphalt")
 
 [node name="LeftService_26" type="CSGBox3D" parent="Track/RoadSurface"]
-transform = Transform3D(0.965926, 0.000000, -0.258819, 0.000000, 1.000000, 0.000000, 0.258819, 0.000000, 0.965926, -85.7404, 0.0040, -1027.2117)
-size = Vector3(7.6, 0.008, 66.0000)
+transform = Transform3D(0.965926, 0.000000, 0.258819, 0.000000, 1.000000, 0.000000, -0.258819, 0.000000, 0.965926, -85.7404, -0.1200, -1027.2117)
+cast_shadow = 0
+size = Vector3(7.6, 0.2, 65.9999)
 material = SubResource("StandardMaterial3D_asphalt")
 
 [node name="RightService_26" type="CSGBox3D" parent="Track/RoadSurface"]
-transform = Transform3D(0.965926, 0.000000, -0.258819, 0.000000, 1.000000, 0.000000, 0.258819, 0.000000, 0.965926, -55.5069, 0.0040, -1035.3127)
-size = Vector3(8.2, 0.008, 66.0000)
+transform = Transform3D(0.965926, 0.000000, 0.258819, 0.000000, 1.000000, 0.000000, -0.258819, 0.000000, 0.965926, -55.5069, -0.1200, -1035.3127)
+cast_shadow = 0
+size = Vector3(8.2, 0.2, 65.9999)
 material = SubResource("StandardMaterial3D_asphalt")
 
 [node name="RoadSeg_27" type="CSGBox3D" parent="Track/RoadSurface"]
-transform = Transform3D(0.965926, 0.000000, -0.258819, 0.000000, 1.000000, 0.000000, 0.258819, 0.000000, 0.965926, -96.3607, 0.0040, -1127.8936)
-size = Vector3(14.0, 0.008, 140.0000)
+transform = Transform3D(0.965926, 0.000000, 0.258819, 0.000000, 1.000000, 0.000000, -0.258819, 0.000000, 0.965926, -96.3606, -0.1000, -1127.8936)
+cast_shadow = 0
+size = Vector3(14.4, 0.2, 141.2000)
 material = SubResource("StandardMaterial3D_asphalt")
 
 [node name="LeftService_27" type="CSGBox3D" parent="Track/RoadSurface"]
-transform = Transform3D(0.965926, 0.000000, -0.258819, 0.000000, 1.000000, 0.000000, 0.258819, 0.000000, 0.965926, -111.6223, 0.0040, -1123.8043)
-size = Vector3(7.6, 0.008, 146.0000)
+transform = Transform3D(0.965926, 0.000000, 0.258819, 0.000000, 1.000000, 0.000000, -0.258819, 0.000000, 0.965926, -111.6223, -0.1200, -1123.8042)
+cast_shadow = 0
+size = Vector3(7.6, 0.2, 146.0000)
 material = SubResource("StandardMaterial3D_asphalt")
 
 [node name="RightService_27" type="CSGBox3D" parent="Track/RoadSurface"]
-transform = Transform3D(0.965926, 0.000000, -0.258819, 0.000000, 1.000000, 0.000000, 0.258819, 0.000000, 0.965926, -81.3888, 0.0040, -1131.9053)
-size = Vector3(8.2, 0.008, 146.0000)
+transform = Transform3D(0.965926, 0.000000, 0.258819, 0.000000, 1.000000, 0.000000, -0.258819, 0.000000, 0.965926, -81.3888, -0.1200, -1131.9053)
+cast_shadow = 0
+size = Vector3(8.2, 0.2, 146.0000)
 material = SubResource("StandardMaterial3D_asphalt")
 
 [node name="RoadSeg_28" type="CSGBox3D" parent="Track/RoadSurface"]
-transform = Transform3D(0.991445, 0.000000, -0.130526, 0.000000, 1.000000, 0.000000, 0.130526, 0.000000, 0.991445, -115.7833, 0.0040, -1205.4229)
-size = Vector3(14.0, 0.008, 20.0000)
+transform = Transform3D(0.991445, 0.000000, 0.130525, 0.000000, 1.000000, 0.000000, -0.130525, 0.000000, 0.991445, -115.7832, -0.1000, -1205.4229)
+cast_shadow = 0
+size = Vector3(14.4, 0.2, 21.2000)
 material = SubResource("StandardMaterial3D_asphalt")
 
 [node name="LeftService_28" type="CSGBox3D" parent="Track/RoadSurface"]
-transform = Transform3D(0.991445, 0.000000, -0.130526, 0.000000, 1.000000, 0.000000, 0.130526, 0.000000, 0.991445, -131.4481, 0.0040, -1203.3606)
-size = Vector3(7.6, 0.008, 26.0000)
+transform = Transform3D(0.991445, 0.000000, 0.130525, 0.000000, 1.000000, 0.000000, -0.130525, 0.000000, 0.991445, -131.4481, -0.1200, -1203.3606)
+cast_shadow = 0
+size = Vector3(7.6, 0.2, 26.0000)
 material = SubResource("StandardMaterial3D_asphalt")
 
 [node name="RightService_28" type="CSGBox3D" parent="Track/RoadSurface"]
-transform = Transform3D(0.991445, 0.000000, -0.130526, 0.000000, 1.000000, 0.000000, 0.130526, 0.000000, 0.991445, -100.4159, 0.0040, -1207.4460)
-size = Vector3(8.2, 0.008, 26.0000)
+transform = Transform3D(0.991445, 0.000000, 0.130525, 0.000000, 1.000000, 0.000000, -0.130525, 0.000000, 0.991445, -100.4159, -0.1200, -1207.4460)
+cast_shadow = 0
+size = Vector3(8.2, 0.2, 26.0000)
 material = SubResource("StandardMaterial3D_asphalt")
 
 [node name="RoadSeg_29" type="CSGBox3D" parent="Track/RoadSurface"]
-transform = Transform3D(1.000000, 0.000000, 0.000000, 0.000000, 1.000000, 0.000000, -0.000000, 0.000000, 1.000000, -117.0885, 0.0040, -1225.3373)
-size = Vector3(14.0, 0.008, 20.0000)
+transform = Transform3D(1.000000, 0.000000, 0.000000, 0.000000, 1.000000, 0.000000, 0.000000, 0.000000, 1.000000, -117.0885, -0.1000, -1225.3373)
+cast_shadow = 0
+size = Vector3(14.4, 0.2, 21.2000)
 material = SubResource("StandardMaterial3D_asphalt")
 
 [node name="LeftService_29" type="CSGBox3D" parent="Track/RoadSurface"]
-transform = Transform3D(1.000000, 0.000000, 0.000000, 0.000000, 1.000000, 0.000000, -0.000000, 0.000000, 1.000000, -132.8885, 0.0040, -1225.3373)
-size = Vector3(7.6, 0.008, 26.0000)
+transform = Transform3D(1.000000, 0.000000, 0.000000, 0.000000, 1.000000, 0.000000, 0.000000, 0.000000, 1.000000, -132.8885, -0.1200, -1225.3373)
+cast_shadow = 0
+size = Vector3(7.6, 0.2, 26.0000)
 material = SubResource("StandardMaterial3D_asphalt")
 
 [node name="RightService_29" type="CSGBox3D" parent="Track/RoadSurface"]
-transform = Transform3D(1.000000, 0.000000, 0.000000, 0.000000, 1.000000, 0.000000, -0.000000, 0.000000, 1.000000, -101.5885, 0.0040, -1225.3373)
-size = Vector3(8.2, 0.008, 26.0000)
+transform = Transform3D(1.000000, 0.000000, 0.000000, 0.000000, 1.000000, 0.000000, 0.000000, 0.000000, 1.000000, -101.5885, -0.1200, -1225.3373)
+cast_shadow = 0
+size = Vector3(8.2, 0.2, 26.0000)
 material = SubResource("StandardMaterial3D_asphalt")
 
 [node name="RoadSeg_30" type="CSGBox3D" parent="Track/RoadSurface"]
-transform = Transform3D(0.991445, 0.000000, 0.130526, 0.000000, 1.000000, 0.000000, -0.130526, 0.000000, 0.991445, -115.7833, 0.0040, -1245.2518)
-size = Vector3(14.0, 0.008, 20.0000)
+transform = Transform3D(0.991445, 0.000000, -0.130525, 0.000000, 1.000000, 0.000000, 0.130525, 0.000000, 0.991445, -115.7832, -0.1000, -1245.2517)
+cast_shadow = 0
+size = Vector3(14.4, 0.2, 21.2001)
 material = SubResource("StandardMaterial3D_asphalt")
 
 [node name="LeftService_30" type="CSGBox3D" parent="Track/RoadSurface"]
-transform = Transform3D(0.991445, 0.000000, 0.130526, 0.000000, 1.000000, 0.000000, -0.130526, 0.000000, 0.991445, -131.4481, 0.0040, -1247.3141)
-size = Vector3(7.6, 0.008, 26.0000)
+transform = Transform3D(0.991445, 0.000000, -0.130525, 0.000000, 1.000000, 0.000000, 0.130525, 0.000000, 0.991445, -131.4481, -0.1200, -1247.3140)
+cast_shadow = 0
+size = Vector3(7.6, 0.2, 26.0001)
 material = SubResource("StandardMaterial3D_asphalt")
 
 [node name="RightService_30" type="CSGBox3D" parent="Track/RoadSurface"]
-transform = Transform3D(0.991445, 0.000000, 0.130526, 0.000000, 1.000000, 0.000000, -0.130526, 0.000000, 0.991445, -100.4159, 0.0040, -1243.2286)
-size = Vector3(8.2, 0.008, 26.0000)
+transform = Transform3D(0.991445, 0.000000, -0.130525, 0.000000, 1.000000, 0.000000, 0.130525, 0.000000, 0.991445, -100.4158, -0.1200, -1243.2285)
+cast_shadow = 0
+size = Vector3(8.2, 0.2, 26.0001)
 material = SubResource("StandardMaterial3D_asphalt")
 
 [node name="RoadSeg_31" type="CSGBox3D" parent="Track/RoadSurface"]
-transform = Transform3D(0.965926, 0.000000, 0.258819, 0.000000, 1.000000, 0.000000, -0.258819, 0.000000, 0.965926, -111.8898, 0.0040, -1264.8255)
-size = Vector3(14.0, 0.008, 20.0000)
+transform = Transform3D(0.965926, 0.000000, -0.258820, 0.000000, 1.000000, 0.000000, 0.258820, 0.000000, 0.965926, -111.8898, -0.1000, -1264.8254)
+cast_shadow = 0
+size = Vector3(14.4, 0.2, 21.2000)
 material = SubResource("StandardMaterial3D_asphalt")
 
 [node name="LeftService_31" type="CSGBox3D" parent="Track/RoadSurface"]
-transform = Transform3D(0.965926, 0.000000, 0.258819, 0.000000, 1.000000, 0.000000, -0.258819, 0.000000, 0.965926, -127.1514, 0.0040, -1268.9148)
-size = Vector3(7.6, 0.008, 26.0000)
+transform = Transform3D(0.965926, 0.000000, -0.258820, 0.000000, 1.000000, 0.000000, 0.258820, 0.000000, 0.965926, -127.1514, -0.1200, -1268.9148)
+cast_shadow = 0
+size = Vector3(7.6, 0.2, 26.0000)
 material = SubResource("StandardMaterial3D_asphalt")
 
 [node name="RightService_31" type="CSGBox3D" parent="Track/RoadSurface"]
-transform = Transform3D(0.965926, 0.000000, 0.258819, 0.000000, 1.000000, 0.000000, -0.258819, 0.000000, 0.965926, -96.9180, 0.0040, -1260.8138)
-size = Vector3(8.2, 0.008, 26.0000)
+transform = Transform3D(0.965926, 0.000000, -0.258820, 0.000000, 1.000000, 0.000000, 0.258820, 0.000000, 0.965926, -96.9180, -0.1200, -1260.8137)
+cast_shadow = 0
+size = Vector3(8.2, 0.2, 26.0000)
 material = SubResource("StandardMaterial3D_asphalt")
 
 [node name="RoadSeg_32" type="CSGBox3D" parent="Track/RoadSurface"]
-transform = Transform3D(0.923880, 0.000000, 0.382683, 0.000000, 1.000000, 0.000000, -0.382683, 0.000000, 0.923880, -105.4748, 0.0040, -1283.7235)
-size = Vector3(14.0, 0.008, 20.0000)
+transform = Transform3D(0.923880, 0.000000, -0.382681, 0.000000, 1.000000, 0.000000, 0.382681, 0.000000, 0.923880, -105.4748, -0.1000, -1283.7235)
+cast_shadow = 0
+size = Vector3(14.4, 0.2, 21.1999)
 material = SubResource("StandardMaterial3D_asphalt")
 
 [node name="LeftService_32" type="CSGBox3D" parent="Track/RoadSurface"]
-transform = Transform3D(0.923880, 0.000000, 0.382683, 0.000000, 1.000000, 0.000000, -0.382683, 0.000000, 0.923880, -120.0721, 0.0040, -1289.7699)
-size = Vector3(7.6, 0.008, 26.0000)
+transform = Transform3D(0.923880, 0.000000, -0.382681, 0.000000, 1.000000, 0.000000, 0.382681, 0.000000, 0.923880, -120.0721, -0.1200, -1289.7699)
+cast_shadow = 0
+size = Vector3(7.6, 0.2, 25.9999)
 material = SubResource("StandardMaterial3D_asphalt")
 
 [node name="RightService_32" type="CSGBox3D" parent="Track/RoadSurface"]
-transform = Transform3D(0.923880, 0.000000, 0.382683, 0.000000, 1.000000, 0.000000, -0.382683, 0.000000, 0.923880, -91.1547, 0.0040, -1277.7919)
-size = Vector3(8.2, 0.008, 26.0000)
+transform = Transform3D(0.923880, 0.000000, -0.382681, 0.000000, 1.000000, 0.000000, 0.382681, 0.000000, 0.923880, -91.1547, -0.1200, -1277.7920)
+cast_shadow = 0
+size = Vector3(8.2, 0.2, 25.9999)
 material = SubResource("StandardMaterial3D_asphalt")
 
 [node name="RoadSeg_33" type="CSGBox3D" parent="Track/RoadSurface"]
-transform = Transform3D(0.866025, 0.000000, 0.500000, 0.000000, 1.000000, 0.000000, -0.500000, 0.000000, 0.866025, -96.6480, 0.0040, -1301.6226)
-size = Vector3(14.0, 0.008, 20.0000)
+transform = Transform3D(0.866026, 0.000000, -0.499999, 0.000000, 1.000000, 0.000000, 0.499999, 0.000000, 0.866026, -96.6480, -0.1000, -1301.6226)
+cast_shadow = 0
+size = Vector3(14.4, 0.2, 21.2000)
 material = SubResource("StandardMaterial3D_asphalt")
 
 [node name="LeftService_33" type="CSGBox3D" parent="Track/RoadSurface"]
-transform = Transform3D(0.866025, 0.000000, 0.500000, 0.000000, 1.000000, 0.000000, -0.500000, 0.000000, 0.866025, -110.3312, 0.0040, -1309.5226)
-size = Vector3(7.6, 0.008, 26.0000)
+transform = Transform3D(0.866026, 0.000000, -0.499999, 0.000000, 1.000000, 0.000000, 0.499999, 0.000000, 0.866026, -110.3312, -0.1200, -1309.5226)
+cast_shadow = 0
+size = Vector3(7.6, 0.2, 26.0000)
 material = SubResource("StandardMaterial3D_asphalt")
 
 [node name="RightService_33" type="CSGBox3D" parent="Track/RoadSurface"]
-transform = Transform3D(0.866025, 0.000000, 0.500000, 0.000000, 1.000000, 0.000000, -0.500000, 0.000000, 0.866025, -83.2246, 0.0040, -1293.8726)
-size = Vector3(8.2, 0.008, 26.0000)
+transform = Transform3D(0.866026, 0.000000, -0.499999, 0.000000, 1.000000, 0.000000, 0.499999, 0.000000, 0.866026, -83.2246, -0.1200, -1293.8726)
+cast_shadow = 0
+size = Vector3(8.2, 0.2, 26.0000)
 material = SubResource("StandardMaterial3D_asphalt")
 
 [node name="RoadSeg_34" type="CSGBox3D" parent="Track/RoadSurface"]
-transform = Transform3D(0.866025, 0.000000, 0.500000, 0.000000, 1.000000, 0.000000, -0.500000, 0.000000, 0.866025, -61.6480, 0.0040, -1362.2444)
-size = Vector3(14.0, 0.008, 120.0000)
+transform = Transform3D(0.866026, 0.000000, -0.500000, 0.000000, 1.000000, 0.000000, 0.500000, 0.000000, 0.866026, -61.6480, -0.1000, -1362.2444)
+cast_shadow = 0
+size = Vector3(14.4, 0.2, 121.2000)
 material = SubResource("StandardMaterial3D_asphalt")
 
 [node name="LeftService_34" type="CSGBox3D" parent="Track/RoadSurface"]
-transform = Transform3D(0.866025, 0.000000, 0.500000, 0.000000, 1.000000, 0.000000, -0.500000, 0.000000, 0.866025, -75.3312, 0.0040, -1370.1444)
-size = Vector3(7.6, 0.008, 126.0000)
+transform = Transform3D(0.866026, 0.000000, -0.500000, 0.000000, 1.000000, 0.000000, 0.500000, 0.000000, 0.866026, -75.3312, -0.1200, -1370.1444)
+cast_shadow = 0
+size = Vector3(7.6, 0.2, 126.0000)
 material = SubResource("StandardMaterial3D_asphalt")
 
 [node name="RightService_34" type="CSGBox3D" parent="Track/RoadSurface"]
-transform = Transform3D(0.866025, 0.000000, 0.500000, 0.000000, 1.000000, 0.000000, -0.500000, 0.000000, 0.866025, -48.2246, 0.0040, -1354.4944)
-size = Vector3(8.2, 0.008, 126.0000)
+transform = Transform3D(0.866026, 0.000000, -0.500000, 0.000000, 1.000000, 0.000000, 0.500000, 0.000000, 0.866026, -48.2246, -0.1200, -1354.4944)
+cast_shadow = 0
+size = Vector3(8.2, 0.2, 126.0000)
 material = SubResource("StandardMaterial3D_asphalt")
 
 [node name="RoadSeg_35" type="CSGBox3D" parent="Track/RoadSurface"]
-transform = Transform3D(0.923880, 0.000000, 0.382683, 0.000000, 1.000000, 0.000000, -0.382683, 0.000000, 0.923880, -28.7778, 0.0040, -1421.1350)
-size = Vector3(14.0, 0.008, 15.0000)
+transform = Transform3D(0.923878, 0.000000, -0.382687, 0.000000, 1.000000, 0.000000, 0.382687, 0.000000, 0.923878, -28.7779, -0.1000, -1421.1350)
+cast_shadow = 0
+size = Vector3(14.4, 0.2, 16.2000)
 material = SubResource("StandardMaterial3D_asphalt")
 
 [node name="LeftService_35" type="CSGBox3D" parent="Track/RoadSurface"]
-transform = Transform3D(0.923880, 0.000000, 0.382683, 0.000000, 1.000000, 0.000000, -0.382683, 0.000000, 0.923880, -43.3751, 0.0040, -1427.1814)
-size = Vector3(7.6, 0.008, 21.0000)
+transform = Transform3D(0.923878, 0.000000, -0.382687, 0.000000, 1.000000, 0.000000, 0.382687, 0.000000, 0.923878, -43.3751, -0.1200, -1427.1815)
+cast_shadow = 0
+size = Vector3(7.6, 0.2, 21.0000)
 material = SubResource("StandardMaterial3D_asphalt")
 
 [node name="RightService_35" type="CSGBox3D" parent="Track/RoadSurface"]
-transform = Transform3D(0.923880, 0.000000, 0.382683, 0.000000, 1.000000, 0.000000, -0.382683, 0.000000, 0.923880, -14.4577, 0.0040, -1415.2034)
-size = Vector3(8.2, 0.008, 21.0000)
+transform = Transform3D(0.923878, 0.000000, -0.382687, 0.000000, 1.000000, 0.000000, 0.382687, 0.000000, 0.923878, -14.4577, -0.1200, -1415.2034)
+cast_shadow = 0
+size = Vector3(8.2, 0.2, 21.0000)
 material = SubResource("StandardMaterial3D_asphalt")
 
 [node name="RoadSeg_36" type="CSGBox3D" parent="Track/RoadSurface"]
-transform = Transform3D(0.965926, 0.000000, 0.258819, 0.000000, 1.000000, 0.000000, -0.258819, 0.000000, 0.965926, -23.9666, 0.0040, -1435.3085)
-size = Vector3(14.0, 0.008, 15.0000)
+transform = Transform3D(0.965926, 0.000000, -0.258820, 0.000000, 1.000000, 0.000000, 0.258820, 0.000000, 0.965926, -23.9665, -0.1000, -1435.3086)
+cast_shadow = 0
+size = Vector3(14.4, 0.2, 16.2000)
 material = SubResource("StandardMaterial3D_asphalt")
 
 [node name="LeftService_36" type="CSGBox3D" parent="Track/RoadSurface"]
-transform = Transform3D(0.965926, 0.000000, 0.258819, 0.000000, 1.000000, 0.000000, -0.258819, 0.000000, 0.965926, -39.2282, 0.0040, -1439.3979)
-size = Vector3(7.6, 0.008, 21.0000)
+transform = Transform3D(0.965926, 0.000000, -0.258820, 0.000000, 1.000000, 0.000000, 0.258820, 0.000000, 0.965926, -39.2282, -0.1200, -1439.3979)
+cast_shadow = 0
+size = Vector3(7.6, 0.2, 21.0000)
 material = SubResource("StandardMaterial3D_asphalt")
 
 [node name="RightService_36" type="CSGBox3D" parent="Track/RoadSurface"]
-transform = Transform3D(0.965926, 0.000000, 0.258819, 0.000000, 1.000000, 0.000000, -0.258819, 0.000000, 0.965926, -8.9947, 0.0040, -1431.2968)
-size = Vector3(8.2, 0.008, 21.0000)
+transform = Transform3D(0.965926, 0.000000, -0.258820, 0.000000, 1.000000, 0.000000, 0.258820, 0.000000, 0.965926, -8.9947, -0.1200, -1431.2969)
+cast_shadow = 0
+size = Vector3(8.2, 0.2, 21.0000)
 material = SubResource("StandardMaterial3D_asphalt")
 
 [node name="RoadSeg_37" type="CSGBox3D" parent="Track/RoadSurface"]
-transform = Transform3D(0.991445, 0.000000, 0.130526, 0.000000, 1.000000, 0.000000, -0.130526, 0.000000, 0.991445, -21.0465, 0.0040, -1449.9888)
-size = Vector3(14.0, 0.008, 15.0000)
+transform = Transform3D(0.991445, 0.000000, -0.130528, 0.000000, 1.000000, 0.000000, 0.130528, 0.000000, 0.991445, -21.0464, -0.1000, -1449.9888)
+cast_shadow = 0
+size = Vector3(14.4, 0.2, 16.1999)
 material = SubResource("StandardMaterial3D_asphalt")
 
 [node name="LeftService_37" type="CSGBox3D" parent="Track/RoadSurface"]
-transform = Transform3D(0.991445, 0.000000, 0.130526, 0.000000, 1.000000, 0.000000, -0.130526, 0.000000, 0.991445, -36.7113, 0.0040, -1452.0511)
-size = Vector3(7.6, 0.008, 21.0000)
+transform = Transform3D(0.991445, 0.000000, -0.130528, 0.000000, 1.000000, 0.000000, 0.130528, 0.000000, 0.991445, -36.7113, -0.1200, -1452.0511)
+cast_shadow = 0
+size = Vector3(7.6, 0.2, 20.9999)
 material = SubResource("StandardMaterial3D_asphalt")
 
 [node name="RightService_37" type="CSGBox3D" parent="Track/RoadSurface"]
-transform = Transform3D(0.991445, 0.000000, 0.130526, 0.000000, 1.000000, 0.000000, -0.130526, 0.000000, 0.991445, -5.6791, 0.0040, -1447.9657)
-size = Vector3(8.2, 0.008, 21.0000)
+transform = Transform3D(0.991445, 0.000000, -0.130528, 0.000000, 1.000000, 0.000000, 0.130528, 0.000000, 0.991445, -5.6791, -0.1200, -1447.9656)
+cast_shadow = 0
+size = Vector3(8.2, 0.2, 20.9999)
 material = SubResource("StandardMaterial3D_asphalt")
 
 [node name="RoadSeg_38" type="CSGBox3D" parent="Track/RoadSurface"]
-transform = Transform3D(1.000000, 0.000000, 0.000000, 0.000000, 1.000000, 0.000000, -0.000000, 0.000000, 1.000000, -20.0675, 0.0040, -1464.9246)
-size = Vector3(14.0, 0.008, 15.0000)
+transform = Transform3D(1.000000, 0.000000, 0.000000, 0.000000, 1.000000, 0.000000, 0.000000, 0.000000, 1.000000, -20.0675, -0.1000, -1464.9246)
+cast_shadow = 0
+size = Vector3(14.4, 0.2, 16.2000)
 material = SubResource("StandardMaterial3D_asphalt")
 
 [node name="LeftService_38" type="CSGBox3D" parent="Track/RoadSurface"]
-transform = Transform3D(1.000000, 0.000000, 0.000000, 0.000000, 1.000000, 0.000000, -0.000000, 0.000000, 1.000000, -35.8675, 0.0040, -1464.9246)
-size = Vector3(7.6, 0.008, 21.0000)
+transform = Transform3D(1.000000, 0.000000, 0.000000, 0.000000, 1.000000, 0.000000, 0.000000, 0.000000, 1.000000, -35.8675, -0.1200, -1464.9246)
+cast_shadow = 0
+size = Vector3(7.6, 0.2, 21.0000)
 material = SubResource("StandardMaterial3D_asphalt")
 
 [node name="RightService_38" type="CSGBox3D" parent="Track/RoadSurface"]
-transform = Transform3D(1.000000, 0.000000, 0.000000, 0.000000, 1.000000, 0.000000, -0.000000, 0.000000, 1.000000, -4.5675, 0.0040, -1464.9246)
-size = Vector3(8.2, 0.008, 21.0000)
+transform = Transform3D(1.000000, 0.000000, 0.000000, 0.000000, 1.000000, 0.000000, 0.000000, 0.000000, 1.000000, -4.5675, -0.1200, -1464.9246)
+cast_shadow = 0
+size = Vector3(8.2, 0.2, 21.0000)
 material = SubResource("StandardMaterial3D_asphalt")
 
 [node name="RoadSeg_39" type="CSGBox3D" parent="Track/RoadSurface"]
-transform = Transform3D(1.000000, 0.000000, 0.000000, 0.000000, 1.000000, 0.000000, -0.000000, 0.000000, 1.000000, -20.0675, 0.0040, -1552.4246)
-size = Vector3(14.0, 0.008, 160.0000)
+transform = Transform3D(1.000000, 0.000000, 0.000000, 0.000000, 1.000000, 0.000000, 0.000000, 0.000000, 1.000000, -20.0675, -0.1000, -1552.4246)
+cast_shadow = 0
+size = Vector3(14.4, 0.2, 161.2000)
 material = SubResource("StandardMaterial3D_asphalt")
 
 [node name="LeftService_39" type="CSGBox3D" parent="Track/RoadSurface"]
-transform = Transform3D(1.000000, 0.000000, 0.000000, 0.000000, 1.000000, 0.000000, -0.000000, 0.000000, 1.000000, -35.8675, 0.0040, -1552.4246)
-size = Vector3(7.6, 0.008, 166.0000)
+transform = Transform3D(1.000000, 0.000000, 0.000000, 0.000000, 1.000000, 0.000000, 0.000000, 0.000000, 1.000000, -35.8675, -0.1200, -1552.4246)
+cast_shadow = 0
+size = Vector3(7.6, 0.2, 166.0000)
 material = SubResource("StandardMaterial3D_asphalt")
 
 [node name="RightService_39" type="CSGBox3D" parent="Track/RoadSurface"]
-transform = Transform3D(1.000000, 0.000000, 0.000000, 0.000000, 1.000000, 0.000000, -0.000000, 0.000000, 1.000000, -4.5675, 0.0040, -1552.4246)
-size = Vector3(8.2, 0.008, 166.0000)
+transform = Transform3D(1.000000, 0.000000, 0.000000, 0.000000, 1.000000, 0.000000, 0.000000, 0.000000, 1.000000, -4.5675, -0.1200, -1552.4246)
+cast_shadow = 0
+size = Vector3(8.2, 0.2, 166.0000)
 material = SubResource("StandardMaterial3D_asphalt")
 
 [node name="RoadSeg_40" type="CSGBox3D" parent="Track/RoadSurface"]
-transform = Transform3D(1.000000, 0.000000, 0.000000, 0.000000, 1.000000, 0.000000, -0.000000, 0.000000, 1.000000, -20.0675, 0.0040, -1652.4246)
-size = Vector3(14.0, 0.008, 40.0000)
+transform = Transform3D(1.000000, 0.000000, 0.000000, 0.000000, 1.000000, 0.000000, 0.000000, 0.000000, 1.000000, -20.0675, -0.1000, -1652.4246)
+cast_shadow = 0
+size = Vector3(14.4, 0.2, 41.2000)
 material = SubResource("StandardMaterial3D_asphalt")
 
 [node name="LeftService_40" type="CSGBox3D" parent="Track/RoadSurface"]
-transform = Transform3D(1.000000, 0.000000, 0.000000, 0.000000, 1.000000, 0.000000, -0.000000, 0.000000, 1.000000, -35.8675, 0.0040, -1652.4246)
-size = Vector3(7.6, 0.008, 46.0000)
+transform = Transform3D(1.000000, 0.000000, 0.000000, 0.000000, 1.000000, 0.000000, 0.000000, 0.000000, 1.000000, -35.8675, -0.1200, -1652.4246)
+cast_shadow = 0
+size = Vector3(7.6, 0.2, 46.0000)
 material = SubResource("StandardMaterial3D_asphalt")
 
 [node name="RightService_40" type="CSGBox3D" parent="Track/RoadSurface"]
-transform = Transform3D(1.000000, 0.000000, 0.000000, 0.000000, 1.000000, 0.000000, -0.000000, 0.000000, 1.000000, -4.5675, 0.0040, -1652.4246)
-size = Vector3(8.2, 0.008, 46.0000)
+transform = Transform3D(1.000000, 0.000000, 0.000000, 0.000000, 1.000000, 0.000000, 0.000000, 0.000000, 1.000000, -4.5675, -0.1200, -1652.4246)
+cast_shadow = 0
+size = Vector3(8.2, 0.2, 46.0000)
 material = SubResource("StandardMaterial3D_asphalt")
 
 [node name="RoadCap_01" type="CSGCylinder3D" parent="Track/RoadSurface"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0000, 0.003, -200.0000)
-radius = 7.0
-height = 0.008
-sides = 24
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0000, -0.104, -200.0000)
+cast_shadow = 0
+radius = 7.25
+height = 0.2
+sides = 16
 material = SubResource("StandardMaterial3D_asphalt")
 
 [node name="RoadCap_02" type="CSGCylinder3D" parent="Track/RoadSurface"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.6930, 0.003, -229.6307)
-radius = 7.0
-height = 0.008
-sides = 24
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.6930, -0.104, -229.6307)
+cast_shadow = 0
+radius = 7.25
+height = 0.2
+sides = 16
 material = SubResource("StandardMaterial3D_asphalt")
 
 [node name="RoadCap_03" type="CSGCylinder3D" parent="Track/RoadSurface"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.9635, 0.003, -258.1623)
-radius = 7.0
-height = 0.008
-sides = 24
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.9635, -0.104, -258.1623)
+cast_shadow = 0
+radius = 7.25
+height = 0.2
+sides = 16
 material = SubResource("StandardMaterial3D_asphalt")
 
 [node name="RoadCap_04" type="CSGCylinder3D" parent="Track/RoadSurface"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27.5833, 0.003, -284.8925)
-radius = 7.0
-height = 0.008
-sides = 24
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27.5833, -0.104, -284.8925)
+cast_shadow = 0
+radius = 7.25
+height = 0.2
+sides = 16
 material = SubResource("StandardMaterial3D_asphalt")
 
 [node name="RoadCap_05" type="CSGCylinder3D" parent="Track/RoadSurface"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 45.2168, 0.003, -309.1631)
-radius = 7.0
-height = 0.008
-sides = 24
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 45.2168, -0.104, -309.1631)
+cast_shadow = 0
+radius = 7.25
+height = 0.2
+sides = 16
 material = SubResource("StandardMaterial3D_asphalt")
 
 [node name="RoadCap_06" type="CSGCylinder3D" parent="Track/RoadSurface"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 66.4300, 0.003, -330.3763)
-radius = 7.0
-height = 0.008
-sides = 24
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 66.4300, -0.104, -330.3763)
+cast_shadow = 0
+radius = 7.25
+height = 0.2
+sides = 16
 material = SubResource("StandardMaterial3D_asphalt")
 
 [node name="RoadCap_07" type="CSGCylinder3D" parent="Track/RoadSurface"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 115.9275, 0.003, -379.8737)
-radius = 7.0
-height = 0.008
-sides = 24
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 115.9275, -0.104, -379.8737)
+cast_shadow = 0
+radius = 7.25
+height = 0.2
+sides = 16
 material = SubResource("StandardMaterial3D_asphalt")
 
 [node name="RoadCap_08" type="CSGCylinder3D" parent="Track/RoadSurface"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 123.4275, 0.003, -392.8641)
-radius = 7.0
-height = 0.008
-sides = 24
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 123.4275, -0.104, -392.8641)
+cast_shadow = 0
+radius = 7.25
+height = 0.2
+sides = 16
 material = SubResource("StandardMaterial3D_asphalt")
 
 [node name="RoadCap_09" type="CSGCylinder3D" parent="Track/RoadSurface"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 127.3098, 0.003, -407.3530)
-radius = 7.0
-height = 0.008
-sides = 24
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 127.3098, -0.104, -407.3530)
+cast_shadow = 0
+radius = 7.25
+height = 0.2
+sides = 16
 material = SubResource("StandardMaterial3D_asphalt")
 
 [node name="RoadCap_10" type="CSGCylinder3D" parent="Track/RoadSurface"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 127.3098, 0.003, -422.3530)
-radius = 7.0
-height = 0.008
-sides = 24
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 127.3098, -0.104, -422.3530)
+cast_shadow = 0
+radius = 7.25
+height = 0.2
+sides = 16
 material = SubResource("StandardMaterial3D_asphalt")
 
 [node name="RoadCap_11" type="CSGCylinder3D" parent="Track/RoadSurface"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 123.4275, 0.003, -436.8419)
-radius = 7.0
-height = 0.008
-sides = 24
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 123.4275, -0.104, -436.8419)
+cast_shadow = 0
+radius = 7.25
+height = 0.2
+sides = 16
 material = SubResource("StandardMaterial3D_asphalt")
 
 [node name="RoadCap_12" type="CSGCylinder3D" parent="Track/RoadSurface"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 115.9275, 0.003, -449.8323)
-radius = 7.0
-height = 0.008
-sides = 24
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 115.9275, -0.104, -449.8323)
+cast_shadow = 0
+radius = 7.25
+height = 0.2
+sides = 16
 material = SubResource("StandardMaterial3D_asphalt")
 
 [node name="RoadCap_13" type="CSGCylinder3D" parent="Track/RoadSurface"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 105.3209, 0.003, -460.4389)
-radius = 7.0
-height = 0.008
-sides = 24
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 105.3209, -0.104, -460.4389)
+cast_shadow = 0
+radius = 7.25
+height = 0.2
+sides = 16
 material = SubResource("StandardMaterial3D_asphalt")
 
 [node name="RoadCap_14" type="CSGCylinder3D" parent="Track/RoadSurface"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 41.6813, 0.003, -524.0785)
-radius = 7.0
-height = 0.008
-sides = 24
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 41.6813, -0.104, -524.0785)
+cast_shadow = 0
+radius = 7.25
+height = 0.2
+sides = 16
 material = SubResource("StandardMaterial3D_asphalt")
 
 [node name="RoadCap_15" type="CSGCylinder3D" parent="Track/RoadSurface"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -71.4558, 0.003, -637.2156)
-radius = 7.0
-height = 0.008
-sides = 24
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -71.4558, -0.104, -637.2156)
+cast_shadow = 0
+radius = 7.25
+height = 0.2
+sides = 16
 material = SubResource("StandardMaterial3D_asphalt")
 
 [node name="RoadCap_16" type="CSGCylinder3D" parent="Track/RoadSurface"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -85.7952, 0.003, -657.6944)
-radius = 7.0
-height = 0.008
-sides = 24
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -85.7952, -0.104, -657.6944)
+cast_shadow = 0
+radius = 7.25
+height = 0.2
+sides = 16
 material = SubResource("StandardMaterial3D_asphalt")
 
 [node name="RoadCap_17" type="CSGCylinder3D" parent="Track/RoadSurface"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -96.3607, 0.003, -680.3521)
-radius = 7.0
-height = 0.008
-sides = 24
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -96.3607, -0.104, -680.3521)
+cast_shadow = 0
+radius = 7.25
+height = 0.2
+sides = 16
 material = SubResource("StandardMaterial3D_asphalt")
 
 [node name="RoadCap_18" type="CSGCylinder3D" parent="Track/RoadSurface"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -102.8311, 0.003, -704.5002)
-radius = 7.0
-height = 0.008
-sides = 24
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -102.8311, -0.104, -704.5002)
+cast_shadow = 0
+radius = 7.25
+height = 0.2
+sides = 16
 material = SubResource("StandardMaterial3D_asphalt")
 
 [node name="RoadCap_19" type="CSGCylinder3D" parent="Track/RoadSurface"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -105.0100, 0.003, -729.4051)
-radius = 7.0
-height = 0.008
-sides = 24
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -105.0100, -0.104, -729.4051)
+cast_shadow = 0
+radius = 7.25
+height = 0.2
+sides = 16
 material = SubResource("StandardMaterial3D_asphalt")
 
 [node name="RoadCap_20" type="CSGCylinder3D" parent="Track/RoadSurface"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -102.8311, 0.003, -754.3099)
-radius = 7.0
-height = 0.008
-sides = 24
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -102.8311, -0.104, -754.3099)
+cast_shadow = 0
+radius = 7.25
+height = 0.2
+sides = 16
 material = SubResource("StandardMaterial3D_asphalt")
 
 [node name="RoadCap_21" type="CSGCylinder3D" parent="Track/RoadSurface"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -96.3607, 0.003, -778.4581)
-radius = 7.0
-height = 0.008
-sides = 24
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -96.3607, -0.104, -778.4581)
+cast_shadow = 0
+radius = 7.25
+height = 0.2
+sides = 16
 material = SubResource("StandardMaterial3D_asphalt")
 
 [node name="RoadCap_22" type="CSGCylinder3D" parent="Track/RoadSurface"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -57.5378, 0.003, -923.3470)
-radius = 7.0
-height = 0.008
-sides = 24
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -57.5378, -0.104, -923.3470)
+cast_shadow = 0
+radius = 7.25
+height = 0.2
+sides = 16
 material = SubResource("StandardMaterial3D_asphalt")
 
 [node name="RoadCap_23" type="CSGCylinder3D" parent="Track/RoadSurface"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -54.9273, 0.003, -943.1759)
-radius = 7.0
-height = 0.008
-sides = 24
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -54.9273, -0.104, -943.1759)
+cast_shadow = 0
+radius = 7.25
+height = 0.2
+sides = 16
 material = SubResource("StandardMaterial3D_asphalt")
 
 [node name="RoadCap_24" type="CSGCylinder3D" parent="Track/RoadSurface"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -54.9273, 0.003, -963.1759)
-radius = 7.0
-height = 0.008
-sides = 24
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -54.9273, -0.104, -963.1759)
+cast_shadow = 0
+radius = 7.25
+height = 0.2
+sides = 16
 material = SubResource("StandardMaterial3D_asphalt")
 
 [node name="RoadCap_25" type="CSGCylinder3D" parent="Track/RoadSurface"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -57.5378, 0.003, -983.0048)
-radius = 7.0
-height = 0.008
-sides = 24
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -57.5378, -0.104, -983.0048)
+cast_shadow = 0
+radius = 7.25
+height = 0.2
+sides = 16
 material = SubResource("StandardMaterial3D_asphalt")
 
 [node name="RoadCap_26" type="CSGCylinder3D" parent="Track/RoadSurface"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -62.7142, 0.003, -1002.3233)
-radius = 7.0
-height = 0.008
-sides = 24
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -62.7142, -0.104, -1002.3233)
+cast_shadow = 0
+radius = 7.25
+height = 0.2
+sides = 16
 material = SubResource("StandardMaterial3D_asphalt")
 
 [node name="RoadCap_27" type="CSGCylinder3D" parent="Track/RoadSurface"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -78.2433, 0.003, -1060.2788)
-radius = 7.0
-height = 0.008
-sides = 24
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -78.2433, -0.104, -1060.2788)
+cast_shadow = 0
+radius = 7.25
+height = 0.2
+sides = 16
 material = SubResource("StandardMaterial3D_asphalt")
 
 [node name="RoadCap_28" type="CSGCylinder3D" parent="Track/RoadSurface"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -114.4780, 0.003, -1195.5084)
-radius = 7.0
-height = 0.008
-sides = 24
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -114.4780, -0.104, -1195.5084)
+cast_shadow = 0
+radius = 7.25
+height = 0.2
+sides = 16
 material = SubResource("StandardMaterial3D_asphalt")
 
 [node name="RoadCap_29" type="CSGCylinder3D" parent="Track/RoadSurface"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -117.0885, 0.003, -1215.3373)
-radius = 7.0
-height = 0.008
-sides = 24
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -117.0885, -0.104, -1215.3373)
+cast_shadow = 0
+radius = 7.25
+height = 0.2
+sides = 16
 material = SubResource("StandardMaterial3D_asphalt")
 
 [node name="RoadCap_30" type="CSGCylinder3D" parent="Track/RoadSurface"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -117.0885, 0.003, -1235.3373)
-radius = 7.0
-height = 0.008
-sides = 24
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -117.0885, -0.104, -1235.3373)
+cast_shadow = 0
+radius = 7.25
+height = 0.2
+sides = 16
 material = SubResource("StandardMaterial3D_asphalt")
 
 [node name="RoadCap_31" type="CSGCylinder3D" parent="Track/RoadSurface"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -114.4780, 0.003, -1255.1662)
-radius = 7.0
-height = 0.008
-sides = 24
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -114.4780, -0.104, -1255.1663)
+cast_shadow = 0
+radius = 7.25
+height = 0.2
+sides = 16
 material = SubResource("StandardMaterial3D_asphalt")
 
 [node name="RoadCap_32" type="CSGCylinder3D" parent="Track/RoadSurface"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -109.3016, 0.003, -1274.4847)
-radius = 7.0
-height = 0.008
-sides = 24
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -109.3016, -0.104, -1274.4847)
+cast_shadow = 0
+radius = 7.25
+height = 0.2
+sides = 16
 material = SubResource("StandardMaterial3D_asphalt")
 
 [node name="RoadCap_33" type="CSGCylinder3D" parent="Track/RoadSurface"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -101.6480, 0.003, -1292.9623)
-radius = 7.0
-height = 0.008
-sides = 24
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -101.6480, -0.104, -1292.9623)
+cast_shadow = 0
+radius = 7.25
+height = 0.2
+sides = 16
 material = SubResource("StandardMaterial3D_asphalt")
 
 [node name="RoadCap_34" type="CSGCylinder3D" parent="Track/RoadSurface"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -91.6480, 0.003, -1310.2828)
-radius = 7.0
-height = 0.008
-sides = 24
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -91.6480, -0.104, -1310.2828)
+cast_shadow = 0
+radius = 7.25
+height = 0.2
+sides = 16
 material = SubResource("StandardMaterial3D_asphalt")
 
 [node name="RoadCap_35" type="CSGCylinder3D" parent="Track/RoadSurface"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -31.6480, 0.003, -1414.2059)
-radius = 7.0
-height = 0.008
-sides = 24
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -31.6480, -0.104, -1414.2059)
+cast_shadow = 0
+radius = 7.25
+height = 0.2
+sides = 16
 material = SubResource("StandardMaterial3D_asphalt")
 
 [node name="RoadCap_36" type="CSGCylinder3D" parent="Track/RoadSurface"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -25.9077, 0.003, -1428.0641)
-radius = 7.0
-height = 0.008
-sides = 24
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -25.9077, -0.104, -1428.0641)
+cast_shadow = 0
+radius = 7.25
+height = 0.2
+sides = 16
 material = SubResource("StandardMaterial3D_asphalt")
 
 [node name="RoadCap_37" type="CSGCylinder3D" parent="Track/RoadSurface"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.0254, 0.003, -1442.5530)
-radius = 7.0
-height = 0.008
-sides = 24
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.0254, -0.104, -1442.5530)
+cast_shadow = 0
+radius = 7.25
+height = 0.2
+sides = 16
 material = SubResource("StandardMaterial3D_asphalt")
 
 [node name="RoadCap_38" type="CSGCylinder3D" parent="Track/RoadSurface"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.0675, 0.003, -1457.4246)
-radius = 7.0
-height = 0.008
-sides = 24
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.0675, -0.104, -1457.4246)
+cast_shadow = 0
+radius = 7.25
+height = 0.2
+sides = 16
 material = SubResource("StandardMaterial3D_asphalt")
 
 [node name="RoadCap_39" type="CSGCylinder3D" parent="Track/RoadSurface"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.0675, 0.003, -1472.4246)
-radius = 7.0
-height = 0.008
-sides = 24
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.0675, -0.104, -1472.4246)
+cast_shadow = 0
+radius = 7.25
+height = 0.2
+sides = 16
 material = SubResource("StandardMaterial3D_asphalt")
 
 [node name="RoadCap_40" type="CSGCylinder3D" parent="Track/RoadSurface"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.0675, 0.003, -1632.4246)
-radius = 7.0
-height = 0.008
-sides = 24
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.0675, -0.104, -1632.4246)
+cast_shadow = 0
+radius = 7.25
+height = 0.2
+sides = 16
 material = SubResource("StandardMaterial3D_asphalt")
 
 [node name="RoadCap_41" type="CSGCylinder3D" parent="Track/RoadSurface"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.0675, 0.003, -1672.4246)
-radius = 7.0
-height = 0.008
-sides = 24
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.0675, -0.104, -1672.4246)
+cast_shadow = 0
+radius = 7.25
+height = 0.2
+sides = 16
 material = SubResource("StandardMaterial3D_asphalt")
-[node name="Barriers" type="StaticBody3D" parent="Track"]
+[node name="Barriers" type="Node3D" parent="Track"]
 
-[node name="LeftCol_00" type="CollisionShape3D" parent="Track/Barriers"]
-transform = Transform3D(1.000000, 0.000000, 0.000000, 0.000000, 1.000000, 0.000000, -0.000000, 0.000000, 1.000000, -7.4500, 0.8000, -100.2932)
-shape = SubResource("BoxShape3D_L_00")
-
-[node name="RightCol_00" type="CollisionShape3D" parent="Track/Barriers"]
-transform = Transform3D(1.000000, 0.000000, 0.000000, 0.000000, 1.000000, 0.000000, -0.000000, 0.000000, 1.000000, 7.4500, 0.8000, -99.7068)
-shape = SubResource("BoxShape3D_R_00")
-
-[node name="LeftCol_01" type="CollisionShape3D" parent="Track/Barriers"]
-transform = Transform3D(0.987688, 0.000000, 0.156434, 0.000000, 1.000000, 0.000000, -0.156434, 0.000000, 0.987688, -5.0118, 0.8000, -215.9808)
-shape = SubResource("BoxShape3D_L_01")
-
-[node name="RightCol_01" type="CollisionShape3D" parent="Track/Barriers"]
-transform = Transform3D(0.987688, 0.000000, 0.156434, 0.000000, 1.000000, 0.000000, -0.156434, 0.000000, 0.987688, 9.7048, 0.8000, -213.6499)
-shape = SubResource("BoxShape3D_R_01")
-
-[node name="LeftCol_02" type="CollisionShape3D" parent="Track/Barriers"]
-transform = Transform3D(0.951057, 0.000000, 0.309017, 0.000000, 1.000000, 0.000000, -0.309017, 0.000000, 0.951057, 2.2429, 0.8000, -246.1987)
-shape = SubResource("BoxShape3D_L_02")
-
-[node name="RightCol_02" type="CollisionShape3D" parent="Track/Barriers"]
-transform = Transform3D(0.951057, 0.000000, 0.309017, 0.000000, 1.000000, 0.000000, -0.309017, 0.000000, 0.951057, 16.4137, 0.8000, -241.5943)
-shape = SubResource("BoxShape3D_R_02")
-
-[node name="LeftCol_03" type="CollisionShape3D" parent="Track/Barriers"]
-transform = Transform3D(0.891007, 0.000000, 0.453990, 0.000000, 1.000000, 0.000000, -0.453990, 0.000000, 0.891007, 14.1354, 0.8000, -274.9097)
-shape = SubResource("BoxShape3D_L_03")
-
-[node name="RightCol_03" type="CollisionShape3D" parent="Track/Barriers"]
-transform = Transform3D(0.891007, 0.000000, 0.453990, 0.000000, 1.000000, 0.000000, -0.453990, 0.000000, 0.891007, 27.4114, 0.8000, -268.1452)
-shape = SubResource("BoxShape3D_R_03")
-
-[node name="LeftCol_04" type="CollisionShape3D" parent="Track/Barriers"]
-transform = Transform3D(0.809017, 0.000000, 0.587785, 0.000000, 1.000000, 0.000000, -0.587785, 0.000000, 0.809017, 30.3729, 0.8000, -301.4068)
-shape = SubResource("BoxShape3D_L_04")
-
-[node name="RightCol_04" type="CollisionShape3D" parent="Track/Barriers"]
-transform = Transform3D(0.809017, 0.000000, 0.587785, 0.000000, 1.000000, 0.000000, -0.587785, 0.000000, 0.809017, 42.4272, 0.8000, -292.6488)
-shape = SubResource("BoxShape3D_R_04")
-
-[node name="LeftCol_05" type="CollisionShape3D" parent="Track/Barriers"]
-transform = Transform3D(0.707107, 0.000000, 0.707107, 0.000000, 1.000000, 0.000000, -0.707107, 0.000000, 0.707107, 50.3482, 0.8000, -324.8303)
-shape = SubResource("BoxShape3D_L_05")
-
-[node name="RightCol_05" type="CollisionShape3D" parent="Track/Barriers"]
-transform = Transform3D(0.707107, 0.000000, 0.707107, 0.000000, 1.000000, 0.000000, -0.707107, 0.000000, 0.707107, 61.2987, 0.8000, -314.7090)
-shape = SubResource("BoxShape3D_R_05")
-
-[node name="LeftCol_06" type="CollisionShape3D" parent="Track/Barriers"]
-transform = Transform3D(0.707107, 0.000000, 0.707107, 0.000000, 1.000000, 0.000000, -0.707107, 0.000000, 0.707107, 85.5640, 0.8000, -360.0462)
-shape = SubResource("BoxShape3D_L_06")
-
-[node name="RightCol_06" type="CollisionShape3D" parent="Track/Barriers"]
-transform = Transform3D(0.707107, 0.000000, 0.707107, 0.000000, 1.000000, 0.000000, -0.707107, 0.000000, 0.707107, 96.7935, 0.8000, -350.2038)
-shape = SubResource("BoxShape3D_R_06")
-
-[node name="LeftCol_07" type="CollisionShape3D" parent="Track/Barriers"]
-transform = Transform3D(0.866025, 0.000000, 0.500000, 0.000000, 1.000000, 0.000000, -0.500000, 0.000000, 0.866025, 113.2256, 0.8000, -390.0939)
-shape = SubResource("BoxShape3D_L_07")
-
-[node name="RightCol_07" type="CollisionShape3D" parent="Track/Barriers"]
-transform = Transform3D(0.866025, 0.000000, 0.500000, 0.000000, 1.000000, 0.000000, -0.500000, 0.000000, 0.866025, 126.1294, 0.8000, -382.6439)
-shape = SubResource("BoxShape3D_R_07")
-
-[node name="LeftCol_08" type="CollisionShape3D" parent="Track/Barriers"]
-transform = Transform3D(0.965926, 0.000000, 0.258819, 0.000000, 1.000000, 0.000000, -0.258819, 0.000000, 0.965926, 118.1725, 0.8000, -402.0368)
-shape = SubResource("BoxShape3D_L_08")
-
-[node name="RightCol_08" type="CollisionShape3D" parent="Track/Barriers"]
-transform = Transform3D(0.965926, 0.000000, 0.258819, 0.000000, 1.000000, 0.000000, -0.258819, 0.000000, 0.965926, 132.5648, 0.8000, -398.1804)
-shape = SubResource("BoxShape3D_R_08")
-
-[node name="LeftCol_09" type="CollisionShape3D" parent="Track/Barriers"]
-transform = Transform3D(1.000000, 0.000000, 0.000000, 0.000000, 1.000000, 0.000000, -0.000000, 0.000000, 1.000000, 119.8598, 0.8000, -414.8530)
-shape = SubResource("BoxShape3D_L_09")
-
-[node name="RightCol_09" type="CollisionShape3D" parent="Track/Barriers"]
-transform = Transform3D(1.000000, 0.000000, 0.000000, 0.000000, 1.000000, 0.000000, -0.000000, 0.000000, 1.000000, 134.7598, 0.8000, -414.8530)
-shape = SubResource("BoxShape3D_R_09")
-
-[node name="LeftCol_10" type="CollisionShape3D" parent="Track/Barriers"]
-transform = Transform3D(0.965926, 0.000000, -0.258819, 0.000000, 1.000000, 0.000000, 0.258819, 0.000000, 0.965926, 118.1725, 0.8000, -427.6692)
-shape = SubResource("BoxShape3D_L_10")
-
-[node name="RightCol_10" type="CollisionShape3D" parent="Track/Barriers"]
-transform = Transform3D(0.965926, 0.000000, -0.258819, 0.000000, 1.000000, 0.000000, 0.258819, 0.000000, 0.965926, 132.5648, 0.8000, -431.5256)
-shape = SubResource("BoxShape3D_R_10")
-
-[node name="LeftCol_11" type="CollisionShape3D" parent="Track/Barriers"]
-transform = Transform3D(0.866025, 0.000000, -0.500000, 0.000000, 1.000000, 0.000000, 0.500000, 0.000000, 0.866025, 113.2256, 0.8000, -439.6121)
-shape = SubResource("BoxShape3D_L_11")
-
-[node name="RightCol_11" type="CollisionShape3D" parent="Track/Barriers"]
-transform = Transform3D(0.866025, 0.000000, -0.500000, 0.000000, 1.000000, 0.000000, 0.500000, 0.000000, 0.866025, 126.1294, 0.8000, -447.0621)
-shape = SubResource("BoxShape3D_R_11")
-
-[node name="LeftCol_12" type="CollisionShape3D" parent="Track/Barriers"]
-transform = Transform3D(0.707107, 0.000000, -0.707107, 0.000000, 1.000000, 0.000000, 0.707107, 0.000000, 0.707107, 105.0095, 0.8000, -450.2144)
-shape = SubResource("BoxShape3D_L_12")
-
-[node name="RightCol_12" type="CollisionShape3D" parent="Track/Barriers"]
-transform = Transform3D(0.707107, 0.000000, -0.707107, 0.000000, 1.000000, 0.000000, 0.707107, 0.000000, 0.707107, 116.2389, 0.8000, -460.0567)
-shape = SubResource("BoxShape3D_R_12")
-
-[node name="LeftCol_13" type="CollisionShape3D" parent="Track/Barriers"]
-transform = Transform3D(0.707107, 0.000000, -0.707107, 0.000000, 1.000000, 0.000000, 0.707107, 0.000000, 0.707107, 68.2331, 0.8000, -486.9907)
-shape = SubResource("BoxShape3D_L_13")
-
-[node name="RightCol_13" type="CollisionShape3D" parent="Track/Barriers"]
-transform = Transform3D(0.707107, 0.000000, -0.707107, 0.000000, 1.000000, 0.000000, 0.707107, 0.000000, 0.707107, 78.7690, 0.8000, -497.5266)
-shape = SubResource("BoxShape3D_R_13")
-
-[node name="LeftCol_14" type="CollisionShape3D" parent="Track/Barriers"]
-transform = Transform3D(0.707107, 0.000000, -0.707107, 0.000000, 1.000000, 0.000000, 0.707107, 0.000000, 0.707107, -20.3856, 0.8000, -575.6095)
-shape = SubResource("BoxShape3D_L_14")
-
-[node name="RightCol_14" type="CollisionShape3D" parent="Track/Barriers"]
-transform = Transform3D(0.707107, 0.000000, -0.707107, 0.000000, 1.000000, 0.000000, 0.707107, 0.000000, 0.707107, -9.3889, 0.8000, -585.6845)
-shape = SubResource("BoxShape3D_R_14")
-
-[node name="LeftCol_15" type="CollisionShape3D" parent="Track/Barriers"]
-transform = Transform3D(0.819152, 0.000000, -0.573576, 0.000000, 1.000000, 0.000000, 0.573576, 0.000000, 0.819152, -84.7282, 0.8000, -643.1818)
-shape = SubResource("BoxShape3D_L_15")
-
-[node name="RightCol_15" type="CollisionShape3D" parent="Track/Barriers"]
-transform = Transform3D(0.819152, 0.000000, -0.573576, 0.000000, 1.000000, 0.000000, 0.573576, 0.000000, 0.819152, -72.5228, 0.8000, -651.7281)
-shape = SubResource("BoxShape3D_R_15")
-
-[node name="LeftCol_16" type="CollisionShape3D" parent="Track/Barriers"]
-transform = Transform3D(0.906308, 0.000000, -0.422618, 0.000000, 1.000000, 0.000000, 0.422618, 0.000000, 0.906308, -97.8299, 0.8000, -665.8747)
-shape = SubResource("BoxShape3D_L_16")
-
-[node name="RightCol_16" type="CollisionShape3D" parent="Track/Barriers"]
-transform = Transform3D(0.906308, 0.000000, -0.422618, 0.000000, 1.000000, 0.000000, 0.422618, 0.000000, 0.906308, -84.3259, 0.8000, -672.1717)
-shape = SubResource("BoxShape3D_R_16")
-
-[node name="LeftCol_17" type="CollisionShape3D" parent="Track/Barriers"]
-transform = Transform3D(0.965926, 0.000000, -0.258819, 0.000000, 1.000000, 0.000000, 0.258819, 0.000000, 0.965926, -106.7921, 0.8000, -690.4979)
-shape = SubResource("BoxShape3D_L_17")
-
-[node name="RightCol_17" type="CollisionShape3D" parent="Track/Barriers"]
-transform = Transform3D(0.965926, 0.000000, -0.258819, 0.000000, 1.000000, 0.000000, 0.258819, 0.000000, 0.965926, -92.3998, 0.8000, -694.3543)
-shape = SubResource("BoxShape3D_R_17")
-
-[node name="LeftCol_18" type="CollisionShape3D" parent="Track/Barriers"]
-transform = Transform3D(0.996195, 0.000000, -0.087156, 0.000000, 1.000000, 0.000000, 0.087156, 0.000000, 0.996195, -111.3422, 0.8000, -716.3033)
-shape = SubResource("BoxShape3D_L_18")
-
-[node name="RightCol_18" type="CollisionShape3D" parent="Track/Barriers"]
-transform = Transform3D(0.996195, 0.000000, -0.087156, 0.000000, 1.000000, 0.000000, 0.087156, 0.000000, 0.996195, -96.4989, 0.8000, -717.6019)
-shape = SubResource("BoxShape3D_R_18")
-
-[node name="LeftCol_19" type="CollisionShape3D" parent="Track/Barriers"]
-transform = Transform3D(0.996195, 0.000000, 0.087156, 0.000000, 1.000000, 0.000000, -0.087156, 0.000000, 0.996195, -111.3422, 0.8000, -742.5068)
-shape = SubResource("BoxShape3D_L_19")
-
-[node name="RightCol_19" type="CollisionShape3D" parent="Track/Barriers"]
-transform = Transform3D(0.996195, 0.000000, 0.087156, 0.000000, 1.000000, 0.000000, -0.087156, 0.000000, 0.996195, -96.4989, 0.8000, -741.2082)
-shape = SubResource("BoxShape3D_R_19")
-
-[node name="LeftCol_20" type="CollisionShape3D" parent="Track/Barriers"]
-transform = Transform3D(0.965926, 0.000000, 0.258819, 0.000000, 1.000000, 0.000000, -0.258819, 0.000000, 0.965926, -106.8764, 0.8000, -767.9974)
-shape = SubResource("BoxShape3D_L_20")
-
-[node name="RightCol_20" type="CollisionShape3D" parent="Track/Barriers"]
-transform = Transform3D(0.965926, 0.000000, 0.258819, 0.000000, 1.000000, 0.000000, -0.258819, 0.000000, 0.965926, -92.3154, 0.8000, -764.7706)
-shape = SubResource("BoxShape3D_R_20")
-
-[node name="LeftCol_21" type="CollisionShape3D" parent="Track/Barriers"]
-transform = Transform3D(0.965926, 0.000000, 0.258819, 0.000000, 1.000000, 0.000000, -0.258819, 0.000000, 0.965926, -84.2086, 0.8000, -852.5949)
-shape = SubResource("BoxShape3D_L_21")
-
-[node name="RightCol_21" type="CollisionShape3D" parent="Track/Barriers"]
-transform = Transform3D(0.965926, 0.000000, 0.258819, 0.000000, 1.000000, 0.000000, -0.258819, 0.000000, 0.965926, -69.6899, 0.8000, -849.2102)
-shape = SubResource("BoxShape3D_R_21")
-
-[node name="LeftCol_22" type="CollisionShape3D" parent="Track/Barriers"]
-transform = Transform3D(0.991445, 0.000000, 0.130526, 0.000000, 1.000000, 0.000000, -0.130526, 0.000000, 0.991445, -63.6188, 0.8000, -934.2338)
-shape = SubResource("BoxShape3D_L_22")
-
-[node name="RightCol_22" type="CollisionShape3D" parent="Track/Barriers"]
-transform = Transform3D(0.991445, 0.000000, 0.130526, 0.000000, 1.000000, 0.000000, -0.130526, 0.000000, 0.991445, -48.8463, 0.8000, -932.2890)
-shape = SubResource("BoxShape3D_R_22")
-
-[node name="LeftCol_23" type="CollisionShape3D" parent="Track/Barriers"]
-transform = Transform3D(1.000000, 0.000000, 0.000000, 0.000000, 1.000000, 0.000000, -0.000000, 0.000000, 1.000000, -62.3773, 0.8000, -953.1759)
-shape = SubResource("BoxShape3D_L_23")
-
-[node name="RightCol_23" type="CollisionShape3D" parent="Track/Barriers"]
-transform = Transform3D(1.000000, 0.000000, 0.000000, 0.000000, 1.000000, 0.000000, -0.000000, 0.000000, 1.000000, -47.4773, 0.8000, -953.1759)
-shape = SubResource("BoxShape3D_R_23")
-
-[node name="LeftCol_24" type="CollisionShape3D" parent="Track/Barriers"]
-transform = Transform3D(0.991445, 0.000000, -0.130526, 0.000000, 1.000000, 0.000000, 0.130526, 0.000000, 0.991445, -63.6188, 0.8000, -972.1179)
-shape = SubResource("BoxShape3D_L_24")
-
-[node name="RightCol_24" type="CollisionShape3D" parent="Track/Barriers"]
-transform = Transform3D(0.991445, 0.000000, -0.130526, 0.000000, 1.000000, 0.000000, 0.130526, 0.000000, 0.991445, -48.8463, 0.8000, -974.0627)
-shape = SubResource("BoxShape3D_R_24")
-
-[node name="LeftCol_25" type="CollisionShape3D" parent="Track/Barriers"]
-transform = Transform3D(0.965926, 0.000000, -0.258819, 0.000000, 1.000000, 0.000000, 0.258819, 0.000000, 0.965926, -67.3853, 0.8000, -990.9716)
-shape = SubResource("BoxShape3D_L_25")
-
-[node name="RightCol_25" type="CollisionShape3D" parent="Track/Barriers"]
-transform = Transform3D(0.965926, 0.000000, -0.258819, 0.000000, 1.000000, 0.000000, 0.258819, 0.000000, 0.965926, -52.8667, 0.8000, -994.3564)
-shape = SubResource("BoxShape3D_R_25")
-
-[node name="LeftCol_26" type="CollisionShape3D" parent="Track/Barriers"]
-transform = Transform3D(0.965926, 0.000000, -0.258819, 0.000000, 1.000000, 0.000000, 0.258819, 0.000000, 0.965926, -77.6749, 0.8000, -1029.3728)
-shape = SubResource("BoxShape3D_L_26")
-
-[node name="RightCol_26" type="CollisionShape3D" parent="Track/Barriers"]
-transform = Transform3D(0.965926, 0.000000, -0.258819, 0.000000, 1.000000, 0.000000, 0.258819, 0.000000, 0.965926, -63.2826, 0.8000, -1033.2292)
-shape = SubResource("BoxShape3D_R_26")
-
-[node name="LeftCol_27" type="CollisionShape3D" parent="Track/Barriers"]
-transform = Transform3D(0.965926, 0.000000, -0.258819, 0.000000, 1.000000, 0.000000, 0.258819, 0.000000, 0.965926, -103.6200, 0.8000, -1126.2013)
-shape = SubResource("BoxShape3D_L_27")
-
-[node name="RightCol_27" type="CollisionShape3D" parent="Track/Barriers"]
-transform = Transform3D(0.965926, 0.000000, -0.258819, 0.000000, 1.000000, 0.000000, 0.258819, 0.000000, 0.965926, -89.1013, 0.8000, -1129.5860)
-shape = SubResource("BoxShape3D_R_27")
-
-[node name="LeftCol_28" type="CollisionShape3D" parent="Track/Barriers"]
-transform = Transform3D(0.991445, 0.000000, -0.130526, 0.000000, 1.000000, 0.000000, 0.130526, 0.000000, 0.991445, -123.1695, 0.8000, -1204.4505)
-shape = SubResource("BoxShape3D_L_28")
-
-[node name="RightCol_28" type="CollisionShape3D" parent="Track/Barriers"]
-transform = Transform3D(0.991445, 0.000000, -0.130526, 0.000000, 1.000000, 0.000000, 0.130526, 0.000000, 0.991445, -108.3970, 0.8000, -1206.3953)
-shape = SubResource("BoxShape3D_R_28")
-
-[node name="LeftCol_29" type="CollisionShape3D" parent="Track/Barriers"]
-transform = Transform3D(1.000000, 0.000000, 0.000000, 0.000000, 1.000000, 0.000000, -0.000000, 0.000000, 1.000000, -124.5385, 0.8000, -1225.3373)
-shape = SubResource("BoxShape3D_L_29")
-
-[node name="RightCol_29" type="CollisionShape3D" parent="Track/Barriers"]
-transform = Transform3D(1.000000, 0.000000, 0.000000, 0.000000, 1.000000, 0.000000, -0.000000, 0.000000, 1.000000, -109.6385, 0.8000, -1225.3373)
-shape = SubResource("BoxShape3D_R_29")
-
-[node name="LeftCol_30" type="CollisionShape3D" parent="Track/Barriers"]
-transform = Transform3D(0.991445, 0.000000, 0.130526, 0.000000, 1.000000, 0.000000, -0.130526, 0.000000, 0.991445, -123.1695, 0.8000, -1246.2242)
-shape = SubResource("BoxShape3D_L_30")
-
-[node name="RightCol_30" type="CollisionShape3D" parent="Track/Barriers"]
-transform = Transform3D(0.991445, 0.000000, 0.130526, 0.000000, 1.000000, 0.000000, -0.130526, 0.000000, 0.991445, -108.3970, 0.8000, -1244.2794)
-shape = SubResource("BoxShape3D_R_30")
-
-[node name="LeftCol_31" type="CollisionShape3D" parent="Track/Barriers"]
-transform = Transform3D(0.965926, 0.000000, 0.258819, 0.000000, 1.000000, 0.000000, -0.258819, 0.000000, 0.965926, -119.0860, 0.8000, -1266.7537)
-shape = SubResource("BoxShape3D_L_31")
-
-[node name="RightCol_31" type="CollisionShape3D" parent="Track/Barriers"]
-transform = Transform3D(0.965926, 0.000000, 0.258819, 0.000000, 1.000000, 0.000000, -0.258819, 0.000000, 0.965926, -104.6937, 0.8000, -1262.8973)
-shape = SubResource("BoxShape3D_R_31")
-
-[node name="LeftCol_32" type="CollisionShape3D" parent="Track/Barriers"]
-transform = Transform3D(0.923880, 0.000000, 0.382683, 0.000000, 1.000000, 0.000000, -0.382683, 0.000000, 0.923880, -112.3577, 0.8000, -1286.5745)
-shape = SubResource("BoxShape3D_L_32")
-
-[node name="RightCol_32" type="CollisionShape3D" parent="Track/Barriers"]
-transform = Transform3D(0.923880, 0.000000, 0.382683, 0.000000, 1.000000, 0.000000, -0.382683, 0.000000, 0.923880, -98.5919, 0.8000, -1280.8726)
-shape = SubResource("BoxShape3D_R_32")
-
-[node name="LeftCol_33" type="CollisionShape3D" parent="Track/Barriers"]
-transform = Transform3D(0.866025, 0.000000, 0.500000, 0.000000, 1.000000, 0.000000, -0.500000, 0.000000, 0.866025, -103.2219, 0.8000, -1305.1362)
-shape = SubResource("BoxShape3D_L_33")
-
-[node name="RightCol_33" type="CollisionShape3D" parent="Track/Barriers"]
-transform = Transform3D(0.866025, 0.000000, 0.500000, 0.000000, 1.000000, 0.000000, -0.500000, 0.000000, 0.866025, -90.0740, 0.8000, -1298.1090)
-shape = SubResource("BoxShape3D_R_33")
-
-[node name="LeftCol_34" type="CollisionShape3D" parent="Track/Barriers"]
-transform = Transform3D(0.866025, 0.000000, 0.500000, 0.000000, 1.000000, 0.000000, -0.500000, 0.000000, 0.866025, -68.2219, 0.8000, -1365.7579)
-shape = SubResource("BoxShape3D_L_34")
-
-[node name="RightCol_34" type="CollisionShape3D" parent="Track/Barriers"]
-transform = Transform3D(0.866025, 0.000000, 0.500000, 0.000000, 1.000000, 0.000000, -0.500000, 0.000000, 0.866025, -55.0740, 0.8000, -1358.7308)
-shape = SubResource("BoxShape3D_R_34")
-
-[node name="LeftCol_35" type="CollisionShape3D" parent="Track/Barriers"]
-transform = Transform3D(0.923880, 0.000000, 0.382683, 0.000000, 1.000000, 0.000000, -0.382683, 0.000000, 0.923880, -35.6607, 0.8000, -1423.9860)
-shape = SubResource("BoxShape3D_L_35")
-
-[node name="RightCol_35" type="CollisionShape3D" parent="Track/Barriers"]
-transform = Transform3D(0.923880, 0.000000, 0.382683, 0.000000, 1.000000, 0.000000, -0.382683, 0.000000, 0.923880, -21.8949, 0.8000, -1418.2840)
-shape = SubResource("BoxShape3D_R_35")
-
-[node name="LeftCol_36" type="CollisionShape3D" parent="Track/Barriers"]
-transform = Transform3D(0.965926, 0.000000, 0.258819, 0.000000, 1.000000, 0.000000, -0.258819, 0.000000, 0.965926, -31.1627, 0.8000, -1437.2367)
-shape = SubResource("BoxShape3D_L_36")
-
-[node name="RightCol_36" type="CollisionShape3D" parent="Track/Barriers"]
-transform = Transform3D(0.965926, 0.000000, 0.258819, 0.000000, 1.000000, 0.000000, -0.258819, 0.000000, 0.965926, -16.7704, 0.8000, -1433.3803)
-shape = SubResource("BoxShape3D_R_36")
-
-[node name="LeftCol_37" type="CollisionShape3D" parent="Track/Barriers"]
-transform = Transform3D(0.991445, 0.000000, 0.130526, 0.000000, 1.000000, 0.000000, -0.130526, 0.000000, 0.991445, -28.4327, 0.8000, -1450.9612)
-shape = SubResource("BoxShape3D_L_37")
-
-[node name="RightCol_37" type="CollisionShape3D" parent="Track/Barriers"]
-transform = Transform3D(0.991445, 0.000000, 0.130526, 0.000000, 1.000000, 0.000000, -0.130526, 0.000000, 0.991445, -13.6602, 0.8000, -1449.0164)
-shape = SubResource("BoxShape3D_R_37")
-
-[node name="LeftCol_38" type="CollisionShape3D" parent="Track/Barriers"]
-transform = Transform3D(1.000000, 0.000000, 0.000000, 0.000000, 1.000000, 0.000000, -0.000000, 0.000000, 1.000000, -27.5175, 0.8000, -1465.1688)
-shape = SubResource("BoxShape3D_L_38")
-
-[node name="RightCol_38" type="CollisionShape3D" parent="Track/Barriers"]
-transform = Transform3D(1.000000, 0.000000, 0.000000, 0.000000, 1.000000, 0.000000, -0.000000, 0.000000, 1.000000, -12.6175, 0.8000, -1464.6805)
-shape = SubResource("BoxShape3D_R_38")
-
-[node name="LeftCol_39" type="CollisionShape3D" parent="Track/Barriers"]
-transform = Transform3D(1.000000, 0.000000, 0.000000, 0.000000, 1.000000, 0.000000, -0.000000, 0.000000, 1.000000, -27.5175, 0.8000, -1552.4246)
-shape = SubResource("BoxShape3D_L_39")
-
-[node name="RightCol_39" type="CollisionShape3D" parent="Track/Barriers"]
-transform = Transform3D(1.000000, 0.000000, 0.000000, 0.000000, 1.000000, 0.000000, -0.000000, 0.000000, 1.000000, -12.6175, 0.8000, -1552.4246)
-shape = SubResource("BoxShape3D_R_39")
-
-[node name="LeftCol_40" type="CollisionShape3D" parent="Track/Barriers"]
-transform = Transform3D(1.000000, 0.000000, 0.000000, 0.000000, 1.000000, 0.000000, -0.000000, 0.000000, 1.000000, -27.5175, 0.8000, -1652.4246)
-shape = SubResource("BoxShape3D_L_40")
-
-[node name="RightCol_40" type="CollisionShape3D" parent="Track/Barriers"]
-transform = Transform3D(1.000000, 0.000000, 0.000000, 0.000000, 1.000000, 0.000000, -0.000000, 0.000000, 1.000000, -12.6175, 0.8000, -1652.4246)
-shape = SubResource("BoxShape3D_R_40")
-
-[node name="StartBackCol" type="CollisionShape3D" parent="Track/Barriers"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 8.0)
-shape = SubResource("BoxShape3D_start_back")
-
-[node name="LeftCol_Start" type="CollisionShape3D" parent="Track/Barriers"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.45, 0.8, 4.0)
-shape = SubResource("BoxShape3D_start_side")
-
-[node name="RightCol_Start" type="CollisionShape3D" parent="Track/Barriers"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.45, 0.8, 4.0)
-shape = SubResource("BoxShape3D_start_side")
-
-[node name="RunoffEndCol" type="CollisionShape3D" parent="Track/Barriers"]
-transform = Transform3D(0.000000, 0.000000, -1.000000, 0.000000, 1.000000, 0.000000, 1.000000, 0.000000, 0.000000, -20.0675, 0.8000, -1672.4246)
-shape = SubResource("BoxShape3D_runoff_end")
 [node name="LagosScenery" type="Node3D" parent="Track"]
 script = ExtResource("5_scenery_script")
 route_path = NodePath("../../RoutePath")
@@ -2010,23 +1587,23 @@ transform = Transform3D(0.766044, -0.642788, 0, 0.642788, 0.766044, 0, 0, 0, 1, 
 mesh = SubResource("BoxMesh_truss_dbrace")
 
 [node name="BackplateLeft" type="MeshInstance3D" parent="Track/ExpresswayGantries/Gantry_00"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.1, 6.22, 0.52)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.1, 6.75, 0.52)
 mesh = SubResource("BoxMesh_gantry_backplate")
 
 [node name="SignBorder" type="MeshInstance3D" parent="Track/ExpresswayGantries/Gantry_00"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.2, 6.22, 0.55)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.2, 6.75, 0.55)
 mesh = SubResource("BoxMesh_gantry_border")
 
 [node name="SignBoard" type="MeshInstance3D" parent="Track/ExpresswayGantries/Gantry_00"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.2, 6.22, 0.56)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.2, 6.75, 0.56)
 mesh = SubResource("BoxMesh_gantry_sign")
 
 [node name="SignDivider" type="MeshInstance3D" parent="Track/ExpresswayGantries/Gantry_00"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.3, 6.22, 0.56)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.3, 6.75, 0.56)
 mesh = SubResource("BoxMesh_gantry_divider")
 
 [node name="LabelLeft" type="Label3D" parent="Track/ExpresswayGantries/Gantry_00"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.55, 6.22, 0.68)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.55, 6.75, 0.68)
 pixel_size = 0.0115
 text = "↑ VICTORIA\n   ISLAND"
 font_size = 54
@@ -2034,7 +1611,7 @@ outline_size = 4
 modulate = Color(0.972549, 0.980392, 0.988235, 1)
 
 [node name="LabelRight" type="Label3D" parent="Track/ExpresswayGantries/Gantry_00"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.75, 6.22, 0.68)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.75, 6.75, 0.68)
 pixel_size = 0.0115
 text = "IKOYI\n  ↗"
 font_size = 54
@@ -2042,7 +1619,7 @@ outline_size = 4
 modulate = Color(0.972549, 0.980392, 0.988235, 1)
 
 [node name="Gantry_01" type="Node3D" parent="Track/ExpresswayGantries"]
-transform = Transform3D(0.707107, 0.000000, -0.707107, 0.000000, 1.000000, 0.000000, 0.707107, 0.000000, 0.707107, 41.6813, 0.0000, -524.0785)
+transform = Transform3D(0.707121, 0.000000, 0.707092, 0.000000, 1.000000, 0.000000, -0.707092, 0.000000, 0.707121, 41.6813, 0.0000, -524.0784)
 
 [node name="PostLF" type="MeshInstance3D" parent="Track/ExpresswayGantries/Gantry_01"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.5, 3.7, 0.45)
@@ -2173,19 +1750,19 @@ transform = Transform3D(0.766044, -0.642788, 0, 0.642788, 0.766044, 0, 0, 0, 1, 
 mesh = SubResource("BoxMesh_truss_dbrace")
 
 [node name="BackplateLeft" type="MeshInstance3D" parent="Track/ExpresswayGantries/Gantry_01"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.2, 6.22, 0.52)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.2, 6.75, 0.52)
 mesh = SubResource("BoxMesh_gantry_backplate")
 
 [node name="SignBorder" type="MeshInstance3D" parent="Track/ExpresswayGantries/Gantry_01"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 6.22, 0.55)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 6.75, 0.55)
 mesh = SubResource("BoxMesh_gantry_border")
 
 [node name="SignBoard" type="MeshInstance3D" parent="Track/ExpresswayGantries/Gantry_01"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 6.22, 0.56)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 6.75, 0.56)
 mesh = SubResource("BoxMesh_gantry_sign")
 
 [node name="LabelCenter" type="Label3D" parent="Track/ExpresswayGantries/Gantry_01"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 6.22, 0.68)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 6.75, 0.68)
 pixel_size = 0.011
 text = "SECTOR 1 • THIRD MAINLAND"
 font_size = 46
@@ -2193,7 +1770,7 @@ outline_size = 4
 modulate = Color(0.972549, 0.980392, 0.988235, 1)
 
 [node name="Gantry_02" type="Node3D" parent="Track/ExpresswayGantries"]
-transform = Transform3D(0.965926, 0.000000, -0.258819, 0.000000, 1.000000, 0.000000, 0.258819, 0.000000, 0.965926, -78.2433, 0.0000, -1060.2788)
+transform = Transform3D(0.965928, 0.000000, 0.258812, 0.000000, 1.000000, 0.000000, -0.258812, 0.000000, 0.965928, -78.2432, 0.0000, -1060.2783)
 
 [node name="PostLF" type="MeshInstance3D" parent="Track/ExpresswayGantries/Gantry_02"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.5, 3.7, 0.45)
@@ -2324,19 +1901,19 @@ transform = Transform3D(0.766044, -0.642788, 0, 0.642788, 0.766044, 0, 0, 0, 1, 
 mesh = SubResource("BoxMesh_truss_dbrace")
 
 [node name="BackplateLeft" type="MeshInstance3D" parent="Track/ExpresswayGantries/Gantry_02"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.2, 6.22, 0.52)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.2, 6.75, 0.52)
 mesh = SubResource("BoxMesh_gantry_backplate")
 
 [node name="SignBorder" type="MeshInstance3D" parent="Track/ExpresswayGantries/Gantry_02"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 6.22, 0.55)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 6.75, 0.55)
 mesh = SubResource("BoxMesh_gantry_border")
 
 [node name="SignBoard" type="MeshInstance3D" parent="Track/ExpresswayGantries/Gantry_02"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 6.22, 0.56)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 6.75, 0.56)
 mesh = SubResource("BoxMesh_gantry_sign")
 
 [node name="LabelCenter" type="Label3D" parent="Track/ExpresswayGantries/Gantry_02"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 6.22, 0.68)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 6.75, 0.68)
 pixel_size = 0.011
 text = "SECTOR 2 • IKOYI LINK"
 font_size = 46
@@ -3036,6 +2613,40 @@ transform = Transform3D(1.000000, 0.000000, 0.000000, 0.000000, 1.000000, 0.0000
 
 [node name="Model" parent="Track/AdjacentTraffic/ParkedBRT_15" instance=ExtResource("7_brt_glb")]
 transform = Transform3D(0, 0, -0.9652, 0, 0.9652, 0, 0.9652, 0, 0, -39.345, 0.01, -15.127)
+[node name="RoadHazards" type="Node3D" parent="Track"]
+script = ExtResource("10_hazard_script")
+
+[node name="HazardZone_01" type="Node3D" parent="Track/RoadHazards"]
+transform = Transform3D(1.000000, 0, 0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 5.1000, 0.0000, -165.0000)
+metadata/hazard_distance = 165.0
+metadata/lane_offset = 5.10
+
+[node name="HazardCollider" type="StaticBody3D" parent="Track/RoadHazards/HazardZone_01"]
+collision_layer = 4
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Track/RoadHazards/HazardZone_01/HazardCollider"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0, 0)
+shape = SubResource("BoxShape3D_hazard")
+
+[node name="StalledDanfo" parent="Track/RoadHazards/HazardZone_01" instance=ExtResource("6_danfo_glb")]
+transform = Transform3D(0, 0, 2.25, 0, 2.25, 0, -2.25, 0, 0, 0, 1.007, 0)
+
+[node name="HazardZone_03" type="Node3D" parent="Track/RoadHazards"]
+transform = Transform3D(0.965926, 0, 0.258819, 0, 1, 0, -0.258819, 0, 0.965926, -96.1104, 0.0000, -1107.2548)
+metadata/hazard_distance = 1250.0
+metadata/lane_offset = -5.10
+
+[node name="HazardCollider" type="StaticBody3D" parent="Track/RoadHazards/HazardZone_03"]
+collision_layer = 4
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Track/RoadHazards/HazardZone_03/HazardCollider"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0, 0)
+shape = SubResource("BoxShape3D_hazard")
+
+[node name="StalledDanfo" parent="Track/RoadHazards/HazardZone_03" instance=ExtResource("6_danfo_glb")]
+transform = Transform3D(0, 0, 2.25, 0, 2.25, 0, -2.25, 0, 0, 0, 1.007, 0)
 [node name="BusStops" type="Node3D" parent="Track"]
 
 [node name="BusStop_01" parent="Track/BusStops" instance=ExtResource("8_bus_stop_glb")]
@@ -3083,22 +2694,22 @@ size = Vector3(14.0, 0.02, 0.7)
 material = SubResource("StandardMaterial3D_white")
 
 [node name="LeftPillar" type="CSGBox3D" parent="Track/FinishLine"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.35, 2.75, 0)
-size = Vector3(0.6, 5.5, 0.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.30, 3.4, 0)
+size = Vector3(0.6, 6.8, 0.6)
 material = SubResource("StandardMaterial3D_teal")
 
 [node name="RightPillar" type="CSGBox3D" parent="Track/FinishLine"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.35, 2.75, 0)
-size = Vector3(0.6, 5.5, 0.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.30, 3.4, 0)
+size = Vector3(0.6, 6.8, 0.6)
 material = SubResource("StandardMaterial3D_teal")
 
 [node name="FinishBanner" type="CSGBox3D" parent="Track/FinishLine"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.2, 0)
-size = Vector3(15.30, 1.2, 0.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.2, 0)
+size = Vector3(17.20, 1.2, 0.5)
 material = SubResource("StandardMaterial3D_danfo")
 
 [node name="FinishLabel" type="Label3D" parent="Track/FinishLine"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.2, 0.28)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.2, 0.28)
 pixel_size = 0.0105
 text = "FINISH • VICTORIA ISLAND"
 font_size = 64

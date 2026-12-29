@@ -34,6 +34,9 @@ var _target_lane: float = 0.0
 var _lean_angle_deg: float = 0.0
 var _pedal_phase: float = 0.0
 var _finish_runoff_target: float = 18.0
+var _avoid_tick_counter: int = 0
+var _cached_traffic_nodes: Array[Node] = []
+var _cached_rival_nodes: Array[Node] = []
 
 @onready var bike_visuals: Node3D = $BikeVisuals
 @onready var torso_pivot: Node3D = $BikeVisuals/RiderBody/TorsoPivot
@@ -159,7 +162,13 @@ func _physics_process(delta: float) -> void:
 	var fwd: Vector3 = frame.fwd
 	var right: Vector3 = frame.right
 
-	_target_lane = _compute_avoidance_lane(frame.pos, fwd, right)
+	_avoid_tick_counter = (_avoid_tick_counter + 1) % 4
+	if _avoid_tick_counter == 0:
+		if _cached_traffic_nodes.is_empty():
+			_cached_traffic_nodes = get_tree().get_nodes_in_group("traffic")
+		if _cached_rival_nodes.is_empty():
+			_cached_rival_nodes = get_tree().get_nodes_in_group("rivals")
+		_target_lane = _compute_avoidance_lane(frame.pos, fwd, right)
 	var prev_lane: float = current_lane
 	current_lane = move_toward(current_lane, _target_lane, 3.2 * delta)
 	current_lane = clampf(current_lane, -max_lane_offset, max_lane_offset)
@@ -174,7 +183,7 @@ func _physics_process(delta: float) -> void:
 	var target_lean: float = clampf(curve_lean_deg + lane_lean_deg, -22.0, 22.0)
 	_lean_angle_deg = move_toward(_lean_angle_deg, target_lean, 95.0 * delta)
 
-	_place_on_track(delta, lane_vel)
+	_place_on_track(delta, lane_vel, frame)
 
 
 func _compute_target_speed() -> float:
@@ -222,8 +231,9 @@ func _compute_target_speed() -> float:
 
 func _find_nearby_lead_speed() -> float:
 	var best_spd: float = 0.0
-	for node in get_tree().get_nodes_in_group("rivals"):
-		if node == self or not (node is RivalBike):
+	var list: Array[Node] = _cached_rival_nodes if not _cached_rival_nodes.is_empty() else get_tree().get_nodes_in_group("rivals")
+	for node in list:
+		if not is_instance_valid(node) or node == self or not (node is RivalBike):
 			continue
 		var other := node as RivalBike
 		var gap: float = other.current_distance - current_distance
@@ -236,35 +246,38 @@ func _compute_avoidance_lane(my_pos: Vector3, fwd: Vector3, right: Vector3) -> f
 	var desired: float = clampf(base_lane_offset, -max_lane_offset, max_lane_offset)
 	var blocked_traffic_lat: float = 0.0
 	var traffic_blocking: bool = false
-	var closest_traffic_ahead: float = 30.0
+	var closest_traffic_ahead: float = 40.0
 
-	# Look ahead for Lagos traffic vehicles ("traffic" group)
-	for node in get_tree().get_nodes_in_group("traffic"):
-		if not (node is Node3D):
+	# Look ahead for Lagos traffic vehicles & roadwork hazards ("traffic" / "hazard" groups)
+	for node in _cached_traffic_nodes:
+		if not is_instance_valid(node) or not (node is Node3D):
 			continue
-		var v_pos: Vector3 = (node as Node3D).global_position
+		var t_node := node as Node3D
+		var is_hazard: bool = t_node.is_in_group("hazard")
+		var max_ahead: float = 38.0 if is_hazard else 28.0
+		var half_clear: float = 3.1 if is_hazard else 2.5
+		var v_pos: Vector3 = t_node.global_position
 		var rel: Vector3 = v_pos - my_pos
 		rel.y = 0.0
 		var ahead: float = rel.dot(fwd)
-		if ahead < -2.0 or ahead > 28.0:
+		if ahead < -3.0 or ahead > max_ahead:
 			continue
 		var lat_rel: float = rel.dot(right)
-		# Traffic vehicle occupies ~1.5 m half-width + bike clearance -> ±2.4 m
-		if absf(lat_rel) < 2.5 and ahead < closest_traffic_ahead:
+		if absf(lat_rel) < half_clear and ahead < closest_traffic_ahead:
 			closest_traffic_ahead = ahead
 			traffic_blocking = true
 			blocked_traffic_lat = lat_rel
 
 	if traffic_blocking:
-		# Shift into the open lane on the opposite side of the blocking vehicle
+		# Shift into the open lane on the opposite side of the blocking vehicle/hazard
 		var avoid_dir: float = 1.0 if blocked_traffic_lat <= 0.0 else -1.0
-		desired = clampf(current_lane + avoid_dir * 4.2, -max_lane_offset, max_lane_offset)
+		desired = clampf(current_lane + avoid_dir * 4.4, -max_lane_offset, max_lane_offset)
 		if absf(desired - current_lane) < 1.2:
-			desired = clampf(-avoid_dir * 3.6, -max_lane_offset, max_lane_offset)
+			desired = clampf(-avoid_dir * 3.4, -max_lane_offset, max_lane_offset)
 	else:
 		# Avoid overlapping another rival directly ahead
-		for node in get_tree().get_nodes_in_group("rivals"):
-			if node == self or not (node is Node3D):
+		for node in _cached_rival_nodes:
+			if not is_instance_valid(node) or node == self or not (node is Node3D):
 				continue
 			var r_pos: Vector3 = (node as Node3D).global_position
 			var rel: Vector3 = r_pos - my_pos
@@ -280,11 +293,11 @@ func _compute_avoidance_lane(my_pos: Vector3, fwd: Vector3, right: Vector3) -> f
 	return clampf(desired, -max_lane_offset, max_lane_offset)
 
 
-func _place_on_track(delta: float, _lane_vel: float) -> void:
+func _place_on_track(delta: float, _lane_vel: float, cached_frame: Dictionary = {}) -> void:
 	if not _curve:
 		return
 
-	var frame := _sample_frame(current_distance)
+	var frame: Dictionary = cached_frame if not cached_frame.is_empty() else _sample_frame(current_distance)
 	var pos: Vector3 = frame.pos + frame.right * current_lane
 	pos.y = 0.0
 	var yaw: float = atan2(-frame.fwd.x, -frame.fwd.z)
