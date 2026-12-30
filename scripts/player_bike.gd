@@ -5,9 +5,9 @@ extends CharacterBody3D
 ## animated cyclist/crankset/steering visuals, and dynamic third-person ChaseCamera.
 
 @export_group("Speed & Cadence")
-@export var max_pedal_speed: float = 16.2
-@export var max_sprint_speed: float = 23.5
-@export var exhausted_speed: float = 8.8
+@export var max_pedal_speed: float = 16.0
+@export var max_sprint_speed: float = 22.8
+@export var exhausted_speed: float = 12.5
 @export var pedal_acceleration: float = 11.0
 @export var sprint_acceleration: float = 19.0
 @export var rolling_drag: float = 1.4
@@ -17,13 +17,13 @@ extends CharacterBody3D
 
 @export_group("Stamina & Drafting")
 @export var max_stamina: float = 100.0
-@export var pedal_stamina_drain: float = 5.2
+@export var pedal_stamina_drain: float = 2.4
 @export var sprint_stamina_drain: float = 25.0
-@export var stamina_recovery_rate: float = 15.0
+@export var stamina_recovery_rate: float = 16.0
 @export_range(0.0, 1.0) var sprint_min_stamina_ratio: float = 0.20
 @export var sprint_burst_duration: float = 0.85
 @export var draft_speed_bonus: float = 1.8
-@export_range(0.1, 1.0) var draft_stamina_multiplier: float = 0.50
+@export_range(0.1, 1.0) var draft_stamina_multiplier: float = 0.25
 @export_range(0.1, 1.0) var draft_aero_multiplier: float = 0.45
 
 @export_group("Lean Steering")

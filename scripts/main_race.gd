@@ -40,6 +40,7 @@ const DISTRICT_MILESTONES: Array[Dictionary] = [
 var _rivals: Array[RivalBike] = []
 var _hazards: Array[Node3D] = []
 var _hazard_offsets: Array[float] = []
+var _ambient_crowd: LagosAmbientCrowd = null
 var _finish_world_pos: Vector3 = Vector3.ZERO
 var _triggered_districts: Dictionary = {}
 var _triggered_hazards: Dictionary = {}
@@ -81,12 +82,15 @@ func _ready() -> void:
 				rival.process_mode = Node.PROCESS_MODE_PAUSABLE
 				if route_path:
 					rival.set_route_path(route_path)
+				if adjacent_traffic:
+					rival.set_traffic_manager(adjacent_traffic)
 				rival.reset_rival()
 				_rivals.append(rival)
 
 	if finish_trigger:
 		finish_trigger.body_entered.connect(_on_finish_line_body_entered)
 
+	_setup_ambient_crowd()
 	_cache_track_markers()
 	_connect_hud_signals()
 	if race_hud and route_path:
@@ -183,12 +187,14 @@ func _update_race_state() -> void:
 	race_hud.update_position(player_rank, TOTAL_RACERS)
 
 	# 3. Telemetry, Minimap, Route Progress & SPRINT READY Cue
+	var traffic_pips: PackedVector3Array = adjacent_traffic.get_nearest_ahead_positions(player_dist, 12) if adjacent_traffic else PackedVector3Array()
 	race_hud.update_minimap(
 		player_bike.global_position,
 		player_bike.rotation.y,
 		_rivals,
 		_hazards,
-		_finish_world_pos
+		_finish_world_pos,
+		traffic_pips
 	)
 	race_hud.update_speed(player_bike.get_speed_kmh())
 	race_hud.update_stamina(player_bike.stamina, player_bike.max_stamina)
@@ -434,6 +440,17 @@ func _format_ordinal(n: int) -> String:
 		2: return "2ND"
 		3: return "3RD"
 		_: return "%dTH" % n
+
+
+func _setup_ambient_crowd() -> void:
+	var track_node: Node = get_node_or_null("Track")
+	if not track_node or not route_path:
+		return
+	_ambient_crowd = LagosAmbientCrowd.new()
+	_ambient_crowd.name = "LagosAmbientCrowd"
+	_ambient_crowd.process_mode = Node.PROCESS_MODE_PAUSABLE
+	track_node.add_child(_ambient_crowd)
+	_ambient_crowd.setup(route_path, player_bike, get_node_or_null("Track/BusStops") as Node3D)
 
 
 func _cache_track_markers() -> void:

@@ -17,9 +17,14 @@ enum Archetype {
 @export var helmet_color: Color = Color(0.14, 0.15, 0.17, 1.0)
 @export var base_lane_offset: float = -2.2
 @export var start_distance: float = 6.0
-@export var max_lane_offset: float = 5.8
+@export var max_lane_offset: float = 5.5
+@export var difficulty_scale: float = 1.0
 
 @export var route_path_node: NodePath = NodePath("../RoutePath")
+
+const LOOKAHEAD_METERS: float = 45.0
+const LATERAL_SHIFT_SPEED: float = 4.5
+const EMERGENCY_SHOVE_SPEED: float = 9.0
 
 var current_distance: float = 0.0
 var current_lane: float = 0.0
@@ -34,9 +39,8 @@ var _target_lane: float = 0.0
 var _lean_angle_deg: float = 0.0
 var _pedal_phase: float = 0.0
 var _finish_runoff_target: float = 18.0
-var _avoid_tick_counter: int = 0
-var _cached_traffic_nodes: Array[Node] = []
 var _cached_rival_nodes: Array[Node] = []
+var _traffic_manager: AdjacentTraffic = null
 
 @onready var bike_visuals: Node3D = $BikeVisuals
 @onready var torso_pivot: Node3D = $BikeVisuals/RiderBody/TorsoPivot
@@ -119,6 +123,10 @@ func set_route_path(path: Path3D) -> void:
 		_finish_runoff_target = _baked_len + 14.0 + absf(base_lane_offset) * 2.5
 
 
+func set_traffic_manager(tm: AdjacentTraffic) -> void:
+	_traffic_manager = tm
+
+
 func set_race_locked(locked: bool) -> void:
 	race_locked = locked
 	if locked:
@@ -148,85 +156,109 @@ func _physics_process(delta: float) -> void:
 	if get_tree().paused or not _curve or race_locked:
 		return
 
-	var target_speed: float = _compute_target_speed()
-	var accel: float = 9.5 if target_speed > current_speed else 4.5
-	if has_finished:
-		accel = 5.0
-	current_speed = move_toward(current_speed, target_speed, accel * delta)
-
-	current_distance += current_speed * delta
-	if current_distance >= _baked_len and not has_finished:
-		has_finished = true
+	if _cached_rival_nodes.is_empty():
+		_cached_rival_nodes = get_tree().get_nodes_in_group("rivals")
+	if not _traffic_manager:
+		_traffic_manager = get_node_or_null("../../Track/AdjacentTraffic") as AdjacentTraffic
 
 	var frame := _sample_frame(current_distance)
 	var fwd: Vector3 = frame.fwd
 	var right: Vector3 = frame.right
 
-	_avoid_tick_counter = (_avoid_tick_counter + 1) % 4
-	if _avoid_tick_counter == 0:
-		if _cached_traffic_nodes.is_empty():
-			_cached_traffic_nodes = get_tree().get_nodes_in_group("traffic")
-		if _cached_rival_nodes.is_empty():
-			_cached_rival_nodes = get_tree().get_nodes_in_group("rivals")
-		_target_lane = _compute_avoidance_lane(frame.pos, fwd, right)
+	# Look ahead for corner curvature so rivals dip speed slightly on tight bends
+	var ahead_frame := _sample_frame(minf(_baked_len, current_distance + 12.0))
+	var ahead_fwd: Vector3 = ahead_frame.fwd
+	var turn_cross_y: float = fwd.cross(ahead_fwd).y
+	var corner_dip: float = 1.0 - clampf(absf(turn_cross_y) * 0.45, 0.0, 0.11)
+
+	var target_speed: float = _compute_target_speed() * corner_dip
+
+	# 3-Layer Anti-Clip Obstacle Avoidance (45m lookahead, bumper braking, emergency anti-overlap)
+	var avoid_info: Dictionary = _evaluate_traffic_and_rival_avoidance(frame.pos, fwd, right, target_speed)
+	_target_lane = float(avoid_info.target_lane)
+	target_speed = float(avoid_info.capped_speed)
+	var hard_braking: bool = bool(avoid_info.hard_braking)
+	var emergency_shove: bool = bool(avoid_info.emergency_shove)
+	var max_safe_dist: float = float(avoid_info.max_safe_dist)
+
+	var accel: float = 8.5 if target_speed > current_speed else (18.0 if hard_braking else 5.5)
+	if has_finished:
+		accel = 5.0
+	current_speed = move_toward(current_speed, target_speed, accel * delta)
+	if emergency_shove:
+		current_speed = minf(current_speed, target_speed)
+
+	current_distance += current_speed * delta
+	if max_safe_dist >= 0.0 and current_distance > max_safe_dist:
+		current_distance = max_safe_dist
+	if current_distance >= _baked_len and not has_finished:
+		has_finished = true
+
 	var prev_lane: float = current_lane
-	current_lane = move_toward(current_lane, _target_lane, 3.2 * delta)
+	var lat_spd: float = EMERGENCY_SHOVE_SPEED if emergency_shove else LATERAL_SHIFT_SPEED
+	current_lane = move_toward(current_lane, _target_lane, lat_spd * delta)
 	current_lane = clampf(current_lane, -max_lane_offset, max_lane_offset)
 	var lane_vel: float = (current_lane - prev_lane) / maxf(0.001, delta)
 
 	# Compute corner curvature lean + lane-shift lean
-	var ahead_frame := _sample_frame(minf(_baked_len, current_distance + 10.0))
-	var ahead_fwd: Vector3 = ahead_frame.fwd
-	var turn_cross_y: float = fwd.cross(ahead_fwd).y
 	var curve_lean_deg: float = clampf(turn_cross_y * 78.0, -20.0, 20.0)
-	var lane_lean_deg: float = clampf(-lane_vel * 3.5, -12.0, 12.0)
+	var lane_lean_deg: float = clampf(-lane_vel * 3.2, -12.0, 12.0)
 	var target_lean: float = clampf(curve_lean_deg + lane_lean_deg, -22.0, 22.0)
 	_lean_angle_deg = move_toward(_lean_angle_deg, target_lean, 95.0 * delta)
 
-	_place_on_track(delta, lane_vel, frame)
+	# Re-sample updated distance cleanly
+	var final_frame := _sample_frame(current_distance)
+	_place_on_track(delta, lane_vel, final_frame)
 
 
 func _compute_target_speed() -> float:
 	if has_finished:
 		return 6.0 if current_distance < _finish_runoff_target else 0.0
 
-	var progress: float = clampf(current_distance / maxf(1.0, _baked_len), 0.0, 1.0)
+	var base_spd: float = 13.6
+	var dist_m: float = clampf(current_distance, 0.0, _baked_len)
+	var scale_ratio: float = _baked_len / 1800.0
 
 	match archetype:
 		Archetype.AGGRESSIVE:
-			# Surges hard first 600 m (~17.4), holds steady mid-race (~15.6), fades final 450 m (~14.2)
-			if progress <= (1.0 / 3.0):
-				return 17.4
-			if progress <= 0.75:
-				var settle_t: float = clampf((progress - (1.0 / 3.0)) / 0.12, 0.0, 1.0)
-				return lerpf(17.4, 15.6, settle_t)
-			var fade_t: float = clampf((progress - 0.75) / 0.25, 0.0, 1.0)
-			return lerpf(15.6, 14.2, fade_t)
+			# 14.8 m/s (0-500m) -> 13.2 m/s (500-1350m) -> 11.8 m/s (final 450m)
+			var d1: float = 500.0 * scale_ratio
+			var d2: float = 1350.0 * scale_ratio
+			if dist_m <= d1:
+				base_spd = 14.8
+			elif dist_m <= d2:
+				var settle_t: float = clampf((dist_m - d1) / maxf(1.0, 120.0 * scale_ratio), 0.0, 1.0)
+				base_spd = lerpf(14.8, 13.2, settle_t)
+			else:
+				var fade_t: float = clampf((dist_m - d2) / maxf(1.0, _baked_len - d2), 0.0, 1.0)
+				base_spd = lerpf(13.2, 11.8, fade_t)
 
 		Archetype.ENDURANCE:
-			# Strong, consistent tempo across all 1,800 m
-			return 15.8
+			# 13.6 m/s steady across all 1,800 m
+			base_spd = 13.6
 
 		Archetype.TACTICAL:
-			# Tucked near front pack through 1,200 m (~15.4), pushes cleanly in final third (~16.8)
-			var base_spd: float = 15.4
-			if progress > (2.0 / 3.0):
-				var push_t: float = clampf((progress - (2.0 / 3.0)) / 0.08, 0.0, 1.0)
-				base_spd = lerpf(15.4, 16.8, push_t)
+			# 13.1 m/s (0-1200m) -> 14.3 m/s (final 600m)
+			var d_kick: float = 1200.0 * scale_ratio
+			if dist_m <= d_kick:
+				base_spd = 13.1
+			else:
+				var push_t: float = clampf((dist_m - d_kick) / maxf(1.0, 100.0 * scale_ratio), 0.0, 1.0)
+				base_spd = lerpf(13.1, 14.3, push_t)
 			var lead_spd: float = _find_nearby_lead_speed()
 			if lead_spd > base_spd:
-				var max_match: float = 17.2 if progress > (2.0 / 3.0) else 16.6
-				return minf(max_match, lerpf(base_spd, lead_spd, 0.75))
-			return base_spd
+				base_spd = minf(base_spd + 0.45, lerpf(base_spd, lead_spd, 0.5))
 
 		Archetype.SPRINTER:
-			# Conserves energy for first 1,350 m (~14.8), decisive final kick last 450 m (~19.4)
-			if progress <= 0.75:
-				return 14.8
-			var kick_t: float = clampf((progress - 0.75) / 0.25, 0.0, 1.0)
-			return lerpf(15.2, 19.4, minf(1.0, kick_t * 2.5))
+			# 12.6 m/s (0-1350m) -> 15.8 m/s (final 450m)
+			var d_sprint: float = 1350.0 * scale_ratio
+			if dist_m <= d_sprint:
+				base_spd = 12.6
+			else:
+				var kick_t: float = clampf((dist_m - d_sprint) / maxf(1.0, 140.0 * scale_ratio), 0.0, 1.0)
+				base_spd = lerpf(12.6, 15.8, kick_t)
 
-	return 15.8
+	return base_spd * clampf(difficulty_scale, 0.6, 1.5)
 
 
 func _find_nearby_lead_speed() -> float:
@@ -242,40 +274,67 @@ func _find_nearby_lead_speed() -> float:
 	return best_spd
 
 
-func _compute_avoidance_lane(my_pos: Vector3, fwd: Vector3, right: Vector3) -> float:
-	var desired: float = clampf(base_lane_offset, -max_lane_offset, max_lane_offset)
-	var blocked_traffic_lat: float = 0.0
-	var traffic_blocking: bool = false
-	var closest_traffic_ahead: float = 40.0
+func _evaluate_traffic_and_rival_avoidance(
+	my_pos: Vector3,
+	fwd: Vector3,
+	right: Vector3,
+	desired_speed: float
+) -> Dictionary:
+	var desired_lane: float = clampf(base_lane_offset, -max_lane_offset, max_lane_offset)
+	var capped_speed: float = desired_speed
+	var hard_braking: bool = false
+	var emergency_shove: bool = false
+	var max_safe_dist: float = -1.0
 
-	# Look ahead for Lagos traffic vehicles & roadwork hazards ("traffic" / "hazard" groups)
-	for node in _cached_traffic_nodes:
-		if not is_instance_valid(node) or not (node is Node3D):
-			continue
-		var t_node := node as Node3D
-		var is_hazard: bool = t_node.is_in_group("hazard")
-		var max_ahead: float = 38.0 if is_hazard else 28.0
-		var half_clear: float = 3.1 if is_hazard else 2.5
-		var v_pos: Vector3 = t_node.global_position
-		var rel: Vector3 = v_pos - my_pos
-		rel.y = 0.0
-		var ahead: float = rel.dot(fwd)
-		if ahead < -3.0 or ahead > max_ahead:
-			continue
-		var lat_rel: float = rel.dot(right)
-		if absf(lat_rel) < half_clear and ahead < closest_traffic_ahead:
-			closest_traffic_ahead = ahead
-			traffic_blocking = true
-			blocked_traffic_lat = lat_rel
+	var obstacles: Array[Dictionary] = _traffic_manager.get_obstacle_bounds() if _traffic_manager else []
+	var closest_blocking: Dictionary = {}
+	var closest_rear_gap: float = LOOKAHEAD_METERS + 1.0
 
-	if traffic_blocking:
-		# Shift into the open lane on the opposite side of the blocking vehicle/hazard
-		var avoid_dir: float = 1.0 if blocked_traffic_lat <= 0.0 else -1.0
-		desired = clampf(current_lane + avoid_dir * 4.4, -max_lane_offset, max_lane_offset)
-		if absf(desired - current_lane) < 1.2:
-			desired = clampf(-avoid_dir * 3.4, -max_lane_offset, max_lane_offset)
-	else:
-		# Avoid overlapping another rival directly ahead
+	for ob in obstacles:
+		var ob_off: float = float(ob.offset)
+		var ob_lane: float = float(ob.lane)
+		var ob_spd: float = float(ob.speed)
+		var ob_hl: float = float(ob.half_length)
+		var ob_hw: float = float(ob.half_width)
+		var veh_rear: float = ob_off - ob_hl
+		var veh_front: float = ob_off + ob_hl
+		var rear_gap: float = veh_rear - current_distance
+		var lane_diff: float = absf(current_lane - ob_lane)
+
+		# Layer 3: Emergency Anti-Overlap Safety (never enter or disappear inside a bus mesh)
+		if current_distance >= veh_rear - 0.6 and current_distance <= veh_front + 0.6 and lane_diff < ob_hw + 0.70:
+			emergency_shove = true
+			hard_braking = true
+			capped_speed = minf(capped_speed, ob_spd)
+			desired_lane = _pick_clearest_lane(ob_lane, ob_hw, veh_rear, veh_front, obstacles)
+			if current_distance < veh_rear + 0.5:
+				var safe_d: float = maxf(0.0, veh_rear - 0.65)
+				max_safe_dist = safe_d if max_safe_dist < 0.0 else minf(max_safe_dist, safe_d)
+			continue
+
+		# Layer 2: Hard Anti-Clip Bumper Braking (within 2.5m behind rear bumper while overlapping laterally)
+		if current_distance + 0.8 >= veh_rear - 2.5 and current_distance <= veh_front + 0.8 and lane_diff < ob_hw + 0.85:
+			hard_braking = true
+			capped_speed = minf(capped_speed, maxf(1.5, ob_spd - 0.8))
+			if rear_gap < closest_rear_gap:
+				closest_rear_gap = rear_gap
+				closest_blocking = ob
+			continue
+
+		# Layer 1: Early Lookahead (45m ahead)
+		if rear_gap >= -ob_hl * 2.0 and rear_gap <= LOOKAHEAD_METERS and lane_diff < ob_hw + 1.0:
+			if rear_gap < closest_rear_gap:
+				closest_rear_gap = rear_gap
+				closest_blocking = ob
+
+	if not emergency_shove and not closest_blocking.is_empty():
+		var b_off: float = float(closest_blocking.offset)
+		var b_lane: float = float(closest_blocking.lane)
+		var b_hl: float = float(closest_blocking.half_length)
+		var b_hw: float = float(closest_blocking.half_width)
+		desired_lane = _pick_clearest_lane(b_lane, b_hw, b_off - b_hl, b_off + b_hl, obstacles)
+	elif not emergency_shove:
+		# Keep clean spacing from neighboring rivals directly ahead
 		for node in _cached_rival_nodes:
 			if not is_instance_valid(node) or node == self or not (node is Node3D):
 				continue
@@ -285,12 +344,55 @@ func _compute_avoidance_lane(my_pos: Vector3, fwd: Vector3, right: Vector3) -> f
 			var ahead: float = rel.dot(fwd)
 			if ahead > -1.0 and ahead < 7.5:
 				var lat_rel: float = rel.dot(right)
-				if absf(lat_rel) < 1.4:
+				if absf(lat_rel) < 1.35:
 					var side: float = -1.0 if lat_rel >= 0.0 else 1.0
-					desired = clampf(current_lane + side * 1.8, -max_lane_offset, max_lane_offset)
+					desired_lane = clampf(current_lane + side * 1.8, -5.4, 5.4)
 					break
 
-	return clampf(desired, -max_lane_offset, max_lane_offset)
+	return {
+		"target_lane": clampf(desired_lane, -5.4, 5.4),
+		"capped_speed": capped_speed,
+		"hard_braking": hard_braking,
+		"emergency_shove": emergency_shove,
+		"max_safe_dist": max_safe_dist,
+	}
+
+
+func _pick_clearest_lane(
+	block_lane: float,
+	block_hw: float,
+	block_rear: float,
+	block_front: float,
+	obstacles: Array[Dictionary]
+) -> float:
+	var left_clear: float = clampf(block_lane - (block_hw + 1.55), -5.4, 5.4)
+	var right_clear: float = clampf(block_lane + (block_hw + 1.55), -5.4, 5.4)
+	var candidates: Array[float] = [left_clear, right_clear, -4.4, 0.0, 4.4]
+
+	var best_lane: float = -3.6 if block_lane >= 0.0 else 3.6
+	var best_score: float = -1e9
+	for cand in candidates:
+		# Verify candidate doesn't still clip the primary blocker
+		if absf(cand - block_lane) < block_hw + 1.15:
+			continue
+		# Check if any second vehicle occupies this candidate lane at the same offset window
+		var secondary_blocked: bool = false
+		for ob in obstacles:
+			var o_rear: float = float(ob.offset) - float(ob.half_length)
+			var o_front: float = float(ob.offset) + float(ob.half_length)
+			if o_front >= block_rear - 10.0 and o_rear <= block_front + 14.0:
+				if absf(cand - float(ob.lane)) < float(ob.half_width) + 1.05:
+					secondary_blocked = true
+					break
+		if secondary_blocked:
+			continue
+		# Prefer the clear lane closest to current_lane & away from extreme edges
+		var score: float = -absf(cand - current_lane) - absf(cand) * 0.15
+		if score > best_score:
+			best_score = score
+			best_lane = cand
+
+	return clampf(best_lane, -5.4, 5.4)
 
 
 func _place_on_track(delta: float, _lane_vel: float, cached_frame: Dictionary = {}) -> void:

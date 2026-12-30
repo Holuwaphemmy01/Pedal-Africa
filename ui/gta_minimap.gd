@@ -15,6 +15,7 @@ const COL_ASPHALT: Color = Color(0.24, 0.27, 0.31, 0.94)
 const COL_ROUTE_LINE: Color = Color(0.0, 0.658824, 0.588235, 0.98)
 const COL_HAZARD: Color = Color(1.0, 0.64, 0.06, 1.0)
 const COL_DANFO: Color = Color(1.0, 0.756863, 0.027451, 1.0)
+const COL_TRAFFIC_PIP: Color = Color(0.76, 0.80, 0.84, 0.72)
 const COL_WHITE: Color = Color(0.972549, 0.980392, 0.988235, 1.0)
 const COL_DARK: Color = Color(0.043, 0.055, 0.071, 1.0)
 
@@ -26,6 +27,7 @@ var _has_finish: bool = false
 var _rival_pos_2d: PackedVector2Array = PackedVector2Array()
 var _rival_cols: PackedColorArray = PackedColorArray()
 var _hazards_2d: PackedVector2Array = PackedVector2Array()
+var _traffic_2d: PackedVector2Array = PackedVector2Array()
 var _last_redraw_ms: int = 0
 var _last_route_idx: int = 0
 
@@ -73,7 +75,8 @@ func update_radar(
 	player_yaw: float,
 	rivals: Array,
 	hazards: Array,
-	finish_pos: Vector3
+	finish_pos: Vector3,
+	traffic_positions: PackedVector3Array = PackedVector3Array()
 ) -> void:
 	if is_inside_tree() and get_tree() and get_tree().paused:
 		return
@@ -129,6 +132,13 @@ func update_radar(
 			h_idx += 1
 	if h_idx != _hazards_2d.size():
 		_hazards_2d.resize(h_idx)
+
+	var t_count: int = mini(12, traffic_positions.size())
+	if _traffic_2d.size() != t_count:
+		_traffic_2d.resize(t_count)
+	for ti in range(t_count):
+		var tp: Vector3 = traffic_positions[ti]
+		_traffic_2d[ti] = Vector2(tp.x, tp.z)
 
 	queue_redraw()
 
@@ -211,6 +221,13 @@ func _draw() -> void:
 				sp + Vector2(-5.0, 4.0),
 			])
 			draw_colored_polygon(tri, COL_HAZARD)
+
+	# 4b. Nearest ahead main-road traffic vehicles (subtle muted-grey rectangular blips)
+	for t_pt in _traffic_2d:
+		var t_rel: Vector2 = t_pt - _player_pos_2d
+		if t_rel.length_squared() <= CULL_RADIUS_SQ:
+			var sp := Vector2(anchor.x + t_rel.dot(right) * px_per_m, anchor.y - t_rel.dot(fwd) * px_per_m)
+			draw_rect(Rect2(sp - Vector2(2.0, 3.0), Vector2(4.0, 6.0)), COL_TRAFFIC_PIP, true)
 
 	# 5. Rival cyclist colored dots
 	for i in range(_rival_pos_2d.size()):

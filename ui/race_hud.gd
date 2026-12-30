@@ -377,16 +377,17 @@ func setup_minimap(path: Path3D) -> void:
 		minimap.set_route_path(path)
 
 
-## Updates the 2D vector GPS minimap with player, rivals, hazards, and finish marker.
+## Updates the 2D vector GPS minimap with player, rivals, hazards, finish marker, and optional traffic pips.
 func update_minimap(
 	player_pos: Vector3,
 	player_yaw: float,
 	rivals: Array,
 	hazards: Array,
-	finish_pos: Vector3
+	finish_pos: Vector3,
+	traffic_positions: PackedVector3Array = PackedVector3Array()
 ) -> void:
 	if minimap:
-		minimap.update_radar(player_pos, player_yaw, rivals, hazards, finish_pos)
+		minimap.update_radar(player_pos, player_yaw, rivals, hazards, finish_pos, traffic_positions)
 
 
 ## Shows a brief non-blocking notification toast directly beneath the status bars.
